@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 
-# Avbryt pågående körningar när en ny commit pushas till samma gren/PR.
+# Cancel running jobs when a new commit is pushed to the same branch or PR.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
