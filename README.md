@@ -30,6 +30,7 @@ An Android app for keeping track of the TV series and anime you follow: what has
 ## Contents
 
 - [Features](#features)
+- [Installation](#installation)
 - [How the app works](#how-the-app-works)
 - [Using the app](#using-the-app)
 - [Export and import](#export-and-import)
@@ -72,6 +73,38 @@ An Android app for keeping track of the TV series and anime you follow: what has
 - Material 3 design, light and dark theme, edge-to-edge layout.
 - Language picker (drop-down) that follows the Android per-app language setting. English and Swedish are included.
 - The Plex sign-in token is stored encrypted with a key in the Android Keystore.
+
+---
+
+## Installation
+
+SerieusTracker is not on Google Play. Signed APKs are published on the [Releases](https://github.com/martin-lindelow/SerieusTracker/releases) page. They are built and signed by GitHub Actions from a version tag, see [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+
+### With Obtainium (recommended)
+
+[Obtainium](https://github.com/ImranR98/Obtainium) installs apps from their release pages and keeps them updated.
+
+1. In Obtainium, tap **Add app**.
+2. Enter `https://github.com/martin-lindelow/SerieusTracker` as the source URL and tap **Add**.
+3. Install the app from Obtainium. New releases show up as updates.
+
+### Manually
+
+1. Download `SerieusTracker-vX.Y.Z.apk` from the latest release.
+2. Open the file on your device and allow installing from that source when Android asks.
+
+### Verifying the APK
+
+Every release is signed with the same key. Android refuses to install an update that is signed with a different key, so after the first install, updates are checked by the system. To check the first download yourself, compare the signing certificate with this fingerprint:
+
+```
+Package name: com.mlw.serieustracker
+SHA-256:      97:26:90:C3:C0:60:C2:29:9C:04:1A:5D:26:7F:D3:A4:D1:2F:2E:44:11:3B:FE:3D:25:F9:2A:01:13:EC:97:BA
+```
+
+- **On the device:** [AppVerifier](https://github.com/soupslurpr/AppVerifier) can compare an installed app with the package name and fingerprint above.
+- **On a computer:** `apksigner verify --print-certs SerieusTracker-vX.Y.Z.apk` (from the Android SDK build tools) prints the certificate's SHA-256 digest, the same value without colons.
+- **The file itself:** each release has a `.sha256` file. Check it with `sha256sum -c SerieusTracker-vX.Y.Z.apk.sha256`.
 
 ---
 

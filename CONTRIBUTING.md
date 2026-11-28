@@ -15,6 +15,7 @@ Thank you for wanting to help! This is a small, privacy-focused project, and con
 - [Pull request checklist](#pull-request-checklist)
 - [Content policy](#content-policy)
 - [Licensing of contributions](#licensing-of-contributions)
+- [Releases (maintainers)](#releases-maintainers)
 
 ---
 
@@ -110,6 +111,7 @@ Before you open a pull request, please check that:
 - [ ] The change is focused and described clearly.
 - [ ] No hard-coded user-visible text, and all languages are updated or noted.
 - [ ] Documentation is updated (`README.md`, `docs/FILE_FORMAT.md`) if behaviour changed.
+- [ ] User-visible changes are added under `## [Unreleased]` in `CHANGELOG.md`.
 - [ ] No secrets, tokens, keystores or personal data are included.
 - [ ] No new dependency, tracker or network service was added without discussion.
 - [ ] The change follows the [content policy](#content-policy).
@@ -127,3 +129,23 @@ If you fork the project, you are responsible for your fork. Forks must not use t
 ## Licensing of contributions
 
 By submitting a contribution you confirm that you wrote it or have the right to submit it, and you agree that it is licensed under the same license as the project (see the `LICENSE` file).
+
+## Releases (maintainers)
+
+Releases are built by [`.github/workflows/release.yml`](.github/workflows/release.yml) when a version tag is pushed. Merging to `master` never makes a release.
+
+1. Set `appVersionName` in `app/build.gradle.kts` (for example `0.2.0`). `versionCode` is derived from it as `major * 10000 + minor * 100 + patch`, so each part must be between 0 and 99.
+2. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [0.2.0] - YYYY-MM-DD`, add a new empty `## [Unreleased]` above it, and update the compare links at the bottom.
+3. Merge these changes to `master` through a pull request.
+4. Tag the merge commit on `master` and push the tag:
+   ```bash
+   git tag -a v0.2.0 -m "v0.2.0"
+   git push origin v0.2.0
+   ```
+5. The workflow checks that the tag matches `appVersionName` and is on `master`, then runs the unit tests and lint.
+6. The signing job runs in the `release` environment and waits for approval. It builds the signed APK, verifies the signature, writes a `.sha256` file and creates a **draft** release. The SHA-256 of the APK and of the signing certificate are shown in the job summary, and the R8 `mapping.txt` is kept as a workflow artifact for 90 days.
+7. Check the draft (notes, files, checksum) and publish it.
+
+The release notes come from this version's section in `CHANGELOG.md` (`## [0.2.0] - ...`). If there is no such section, GitHub generates the notes.
+
+The signing secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) are stored only in the `release` environment.

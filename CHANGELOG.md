@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to SerieusTracker are listed here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0.0, the app and its file format may still change between minor versions.
+
+## [Unreleased]
+
+### Added
+
+- Release APKs are built and signed by GitHub Actions from a version tag. Each release lists the SHA-256 checksum of the APK.
+
+### Changed
+
+- The release APK is much smaller (about 3 MB instead of about 50 MB), because unused code and resources are removed with R8.
+- The internal version code is now derived from the version number (0.1.0 is 100). Updating from 0.1.0 works as usual.
+
+## [0.1.0] - 2026-11-26
+
+First public release.
+
+### Added
+
+- Follow anime, looked up on AniList, and other series, looked up through Plex.
+- Mark single episodes, a whole season or the next episode as seen.
+- Three views of your list: Upcoming, Watch Next and My List.
+- Drop a show you have given up on. It stays in My List but is no longer refreshed.
+- Import of watch history from your own Plex Media Server.
+- Export to a readable JSON file and additive import, including entries given by name only. See [docs/FILE_FORMAT.md](docs/FILE_FORMAT.md).
+- Material 3 design with light and dark theme.
+- English and Swedish, with a per-app language picker.
+- The Plex sign-in token is stored encrypted with a key in the Android Keystore.
+
+[Unreleased]: https://github.com/martin-lindelow/SerieusTracker/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/martin-lindelow/SerieusTracker/releases/tag/v0.1.0

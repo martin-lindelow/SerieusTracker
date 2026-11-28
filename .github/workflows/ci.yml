@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 
-# Avbryt pågående körningar när en ny commit pushas till samma gren/PR.
+# Cancel running jobs when a new commit is pushed to the same branch or PR.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -27,9 +27,6 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v4
-
-      # Säkerställer att wrappern går att köra även om filrättigheterna gick förlorade.
-      - run: chmod +x ./gradlew
 
       - name: Run unit tests and build debug APK
         run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
@@ -54,8 +51,6 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v4
-
-      - run: chmod +x ./gradlew
 
       - name: Run lint
         run: ./gradlew lintDebug --stacktrace
