@@ -137,15 +137,16 @@ Releases are built by [`.github/workflows/release.yml`](.github/workflows/releas
 1. Create a new branch named release/'App version'
 2. Set `appVersionName` in `app/build.gradle.kts` (for example `0.2.0`). `versionCode` is derived from it as `major * 10000 + minor * 100 + patch`, so each part must be between 0 and 99.
 3. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [0.2.0] - YYYY-MM-DD`, add a new empty `## [Unreleased]` above it, and update the compare links at the bottom.
-4. Merge these changes to `master` through a pull request, use "chore(release): 'App version'" as commit message.
-5. Tag the merge commit on `master` and push the tag:
+4. Push the changes, use "chore(release): 'App version'" as commit message.
+5. Create a pull request with template release.md (Put ?template=release.md at the end of the URL)
+6. Tag the merge commit on `master` and push the tag:
    ```bash
    git tag -a v0.2.0 -m "v0.2.0"
    git push origin v0.2.0
    ```
-6. The workflow checks that the tag matches `appVersionName` and is on `master`, then runs the unit tests and lint.
-7. The signing job runs in the `release` environment and waits for approval. It builds the signed APK, verifies the signature, writes a `.sha256` file and creates a **draft** release. The SHA-256 of the APK and of the signing certificate are shown in the job summary, and the R8 `mapping.txt` is kept as a workflow artifact for 90 days.
-8. Check the draft (notes, files, checksum) and publish it.
+7. The workflow checks that the tag matches `appVersionName` and is on `master`, then runs the unit tests and lint.
+8. The signing job runs in the `release` environment and waits for approval. It builds the signed APK, verifies the signature, writes a `.sha256` file and creates a **draft** release. The SHA-256 of the APK and of the signing certificate are shown in the job summary, and the R8 `mapping.txt` is kept as a workflow artifact for 90 days.
+9. Check the draft (notes, files, checksum) and publish it.
 
 The release notes come from this version's section in `CHANGELOG.md` (`## [0.2.0] - ...`). If there is no such section, GitHub generates the notes.
 
