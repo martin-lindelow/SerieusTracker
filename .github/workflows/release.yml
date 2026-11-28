@@ -55,7 +55,8 @@ jobs:
           cache-provider: basic
 
       - name: Run unit tests and lint
-        run: ./gradlew testReleaseUnitTest lintRelease --stacktrace
+        # AGP 9 only creates unit test tasks for the debug build type.
+        run: ./gradlew testDebugUnitTest lintRelease --stacktrace
 
       - name: Upload reports
         if: failure()
