@@ -8,6 +8,18 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// The version is set here only. versionCode is derived from it as
+// major * 10000 + minor * 100 + patch, so 0.2.0 -> 200 and 1.0.0 -> 10000.
+val appVersionName = "0.1.0"
+val appVersionCode = run {
+    val parts = appVersionName.split(".").map { it.toIntOrNull() }
+    require(parts.size == 3 && parts.all { it != null && it in 0..99 }) {
+        "appVersionName must be MAJOR.MINOR.PATCH with each part 0-99, was '$appVersionName'"
+    }
+    val (major, minor, patch) = parts.map { it!! }
+    major * 10000 + minor * 100 + patch
+}
+
 android {
     namespace = "com.mlw.serieustracker"
     compileSdk {
@@ -20,8 +32,8 @@ android {
         applicationId = "com.mlw.serieustracker"
         minSdk = 34
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
