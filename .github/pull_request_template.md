@@ -22,6 +22,7 @@ Closes #
 - [ ] The change is focused and does one thing
 - [ ] No hard-coded user-visible text; all languages are updated, or the missing ones are listed below
 - [ ] `README.md` and `docs/FILE_FORMAT.md` are updated if behaviour or the file format changed
+- [ ] User-visible changes are listed under `## [Unreleased]` in `CHANGELOG.md`
 - [ ] No secrets, tokens, keystores or personal data are included
 - [ ] No new dependency, tracker or network service was added without discussion
 - [ ] The change follows the [content policy](../CONTRIBUTING.md#content-policy)
