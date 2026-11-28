@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
 ### Added
 
 - Release APKs are built and signed by GitHub Actions from a version tag. Each release lists the SHA-256 checksum of the APK.
@@ -31,5 +33,6 @@ First public release.
 - English and Swedish, with a per-app language picker.
 - The Plex sign-in token is stored encrypted with a key in the Android Keystore.
 
-[Unreleased]: https://github.com/martin-lindelow/SerieusTracker/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/martin-lindelow/SerieusTracker/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/martin-lindelow/SerieusTracker/releases/tag/v0.2.0
 [0.1.0]: https://github.com/martin-lindelow/SerieusTracker/releases/tag/v0.1.0
