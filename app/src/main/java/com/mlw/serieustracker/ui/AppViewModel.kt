@@ -58,6 +58,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var searchError by mutableStateOf<UiText?>(null); private set
     var searching by mutableStateOf(false); private set
 
+    /** The key of the search result that is being followed before its details are opened. */
+    var openingShow by mutableStateOf<String?>(null); private set
+
+    /** The key of a show whose details the search screen should open now. */
+    var showToOpen by mutableStateOf<String?>(null); private set
+
     // Settings
     var plexLoggedIn by mutableStateOf(prefs.plexToken.isNotEmpty()); private set
     var serverUrl by mutableStateOf(prefs.serverUrl); private set
@@ -117,6 +123,36 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun follow(result: SearchResult) {
         repository.follow(result)
         viewModelScope.launch { guarded({ searchError = it.toUiText() }) { repository.refresh(result.key) } }
+    }
+
+    /**
+     * Opens a search result. A show that is already followed is opened at once. Otherwise it is followed, its
+     * episodes are downloaded while [openingShow] holds its key, and then it is opened. If the download fails, the
+     * show stays followed, the error is shown on the search screen and nothing is opened.
+     */
+    fun openResult(result: SearchResult) {
+        if (openingShow != null) return
+        val key = result.key
+        if (key in library.shows.value) {
+            showToOpen = key
+            return
+        }
+        repository.follow(result)
+        openingShow = key
+        searchError = null
+        viewModelScope.launch {
+            val loaded = guarded({ searchError = it.toUiText() }) { repository.refresh(key) } != null
+            if (openingShow == key) {
+                openingShow = null
+                if (loaded) showToOpen = key
+            }
+        }
+    }
+
+    /** Called by the search screen once it has opened [showToOpen], or when it is left. */
+    fun clearShowToOpen() {
+        showToOpen = null
+        openingShow = null
     }
 
     // ---- Tracking --------------------------------------------------------------------------

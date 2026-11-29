@@ -142,7 +142,10 @@ Show data is cached on the device, so the list works offline. Data is refreshed 
 
 1. Tap the search icon.
 2. Choose **Anime** (AniList) or **Other series** (Plex).
-3. Type a title and tap **Follow** on the result.
+3. Type a title and search.
+4. Tap a result to follow it and open its page, where you can mark the episodes you have seen. If you only want to follow it, tap **Follow** instead.
+
+Tapping a show you already follow just opens its page. If the show's episodes cannot be downloaded, for example without a network connection, you stay on the search screen and see the error; the show is still followed and is refreshed later.
 
 Searching **Other series** requires that you are signed in to Plex (see [Plex integration](#plex-integration)).
 

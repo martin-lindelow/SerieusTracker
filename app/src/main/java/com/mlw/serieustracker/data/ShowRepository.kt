@@ -66,10 +66,8 @@ class ShowRepository(val library: Library, private val plex: PlexApi) {
 
     private fun normalizeTitle(title: String): String = title.lowercase().filter { it.isLetterOrDigit() }
 
-    fun follow(result: SearchResult) {
-        val show = Show(result.key, result.source, result.id, result.name, result.poster)
-        library.update { it + (show.key to show) }
-    }
+    /** Follows [result]. Does nothing if the show is already followed. */
+    fun follow(result: SearchResult) = library.update { it.plusFollowed(result) }
 
     /** Fetches fresh metadata for one show. The user's seen markers are never touched. */
     suspend fun refresh(key: String) {

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Tapping a search result follows the show and opens its page, so you can mark episodes right away. A show you already follow is just opened. The **Follow** button still only follows the show.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added
