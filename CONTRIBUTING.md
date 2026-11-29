@@ -66,11 +66,29 @@ See the [README](README.md) for an overview and the project structure.
 
 ## Making a change
 
-1. Create a branch from `main` with a short, descriptive name, such as `fix-season-menu` or `add-german-translation`.
+1. Create a branch from `master`. Name it `type/short-description`, using the same types as the commit messages below: `feat/open-details-from-search`, `fix/season-menu`, `docs/german-translation`.
 2. Keep the change focused. One pull request should do one thing.
 3. Test it on a device or emulator, in both light and dark theme if you changed the UI.
-4. Commit with a clear message in English, in the imperative mood: `Fix crash when a show has no episodes`.
-5. Open a pull request against `main`. Describe what changed and why, and link the issue it closes (`Closes #123`).
+4. Run the same checks as CI before you push:
+   ```bash
+   ./gradlew testDebugUnitTest lintDebug
+   ```
+5. Commit in English using [Conventional Commits](https://www.conventionalcommits.org/): `type(optional scope): description`, in the imperative mood. Common types:
+
+   | Type | For |
+   |---|---|
+   | `feat` | A new feature |
+   | `fix` | A bug fix |
+   | `docs` | Documentation only |
+   | `build` | Gradle, dependencies, R8, versioning |
+   | `ci` | GitHub Actions workflows |
+   | `test` | Tests only |
+   | `refactor` | Code changes that do not change behaviour |
+   | `chore` | Everything else, such as releases (`chore(release): v0.3.0`) |
+
+   Examples: `feat(search): open details when tapping a search result`, `fix: crash when a show has no episodes`. Put `Closes #123` in the body if the commit closes an issue.
+6. Open a pull request against `master` and fill in the template. Describe what changed and why, and link the issue it closes (`Closes #123`).
+7. CI (unit tests, build and lint) must pass before the pull request can be merged.
 
 Expect a review with some comments. Please keep discussions friendly and respectful.
 
@@ -134,19 +152,49 @@ By submitting a contribution you confirm that you wrote it or have the right to 
 
 Releases are built by [`.github/workflows/release.yml`](.github/workflows/release.yml) when a version tag is pushed. Merging to `master` never makes a release.
 
-1. Create a new branch named release/'App version'
-2. Set `appVersionName` in `app/build.gradle.kts` (for example `0.2.0`). `versionCode` is derived from it as `major * 10000 + minor * 100 + patch`, so each part must be between 0 and 99.
-3. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [0.2.0] - YYYY-MM-DD`, add a new empty `## [Unreleased]` above it, and update the compare links at the bottom.
-4. Push the changes, use "chore(release): 'App version'" as commit message.
-5. Create a pull request with template release.md (Put ?template=release.md at the end of the URL)
-6. Tag the merge commit on `master` and push the tag:
+The example below releases `0.3.0`. Replace it with the version you are releasing.
+
+**Prepare the release**
+
+1. Create a branch from an up-to-date `master`:
    ```bash
-   git tag -a v0.2.0 -m "v0.2.0"
-   git push origin v0.2.0
+   git switch master && git pull --ff-only
+   git switch -c release/v0.3.0
    ```
-7. The workflow checks that the tag matches `appVersionName` and is on `master`, then runs the unit tests and lint.
-8. The signing job runs in the `release` environment and waits for approval. It builds the signed APK, verifies the signature, writes a `.sha256` file and creates a **draft** release. The SHA-256 of the APK and of the signing certificate are shown in the job summary, and the R8 `mapping.txt` is kept as a workflow artifact for 90 days.
-9. Check the draft (notes, files, checksum) and publish it.
+2. Set `appVersionName` in `app/build.gradle.kts` to `0.3.0`. `versionCode` is derived from it as `major * 10000 + minor * 100 + patch`, so each part must be between 0 and 99. Pre-release suffixes such as `-rc1` are not supported; use plain versions (`0.9.0`, `0.9.1`) as release candidates.
+3. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [0.3.0] - YYYY-MM-DD`, add a new empty `## [Unreleased]` above it, and update the links at the bottom:
+   ```
+   [Unreleased]: https://github.com/martin-lindelow/SerieusTracker/compare/v0.3.0...HEAD
+   [0.3.0]: https://github.com/martin-lindelow/SerieusTracker/compare/v0.2.0...v0.3.0
+   ```
+4. Test the release build on a device: upgrade over the previous version, Plex, AniList and an export/import round trip.
+5. Commit with the message `chore(release): v0.3.0` and push the branch.
+6. Open a pull request with the release template by adding `?template=release.md` to the URL:
+   ```
+   https://github.com/martin-lindelow/SerieusTracker/compare/master...release/v0.3.0?template=release.md
+   ```
+   Merge it when CI passes.
+
+**Tag and publish**
+
+7. Tag the merge commit on `master` and push the tag:
+   ```bash
+   git switch master && git pull --ff-only
+   git tag -a v0.3.0 -m "v0.3.0"
+   git push origin v0.3.0
+   ```
+8. The workflow checks that the tag matches `appVersionName` and is on `master`, then runs the unit tests and lint.
+9. The signing job runs in the `release` environment and waits for approval (**Review deployments → release → Approve**). It builds the signed APK, verifies the signature, writes a `.sha256` file and creates a **draft** release. The SHA-256 of the APK and of the signing certificate are shown in the job summary; the certificate must match the fingerprint in the README. The R8 `mapping.txt` is kept as a workflow artifact for 90 days.
+10. Check the draft (notes, files, checksum) and publish it.
+
+**If the workflow fails**
+
+- *Tag does not match appVersionName* or *not on master*: delete the tag and tag the right commit again:
+  ```bash
+  git push origin :refs/tags/v0.3.0 && git tag -d v0.3.0
+  ```
+- *Signing fails* (for example a key alias that is not found): fix the secret in the `release` environment and use **Re-run failed jobs**. A re-run reads the secrets again, so the tag does not need to change.
+- A fix to the workflow itself must be merged to `master` first. Then delete the tag and tag the new merge commit.
 
 The release notes come from this version's section in `CHANGELOG.md` (`## [0.2.0] - ...`). If there is no such section, GitHub generates the notes.
 
