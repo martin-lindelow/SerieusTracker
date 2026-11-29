@@ -35,6 +35,9 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.time.Duration.Companion.milliseconds
 
+/** An error on the search screen, shown as a snackbar whose action runs [retry]. */
+class SearchError(val message: UiText, val retry: () -> Unit)
+
 /** Holds all app state. Screens read it and call the functions below; they never touch the data layer directly. */
 class AppViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -55,7 +58,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var searchSource by mutableStateOf(Source.ANILIST); private set
     var searchQuery by mutableStateOf("")
     var searchResults by mutableStateOf<List<SearchResult>?>(null); private set
-    var searchError by mutableStateOf<UiText?>(null); private set
+    var searchError by mutableStateOf<SearchError?>(null); private set
     var searching by mutableStateOf(false); private set
 
     /** The key of the search result that is being followed before its details are opened. */
@@ -115,20 +118,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             searching = true
             searchError = null
-            searchResults = guarded({ searchError = it.toUiText() }) { repository.search(searchSource, query) }
+            searchResults = guarded({ searchError = SearchError(it.toUiText(), ::search) }) { repository.search(searchSource, query) }
             searching = false
         }
     }
 
     fun follow(result: SearchResult) {
         repository.follow(result)
-        viewModelScope.launch { guarded({ searchError = it.toUiText() }) { repository.refresh(result.key) } }
+        viewModelScope.launch {
+            guarded({ searchError = downloadFailed(result, it) { follow(result) } }) { repository.refresh(result.key) }
+        }
     }
 
     /**
      * Opens a search result. A followed show that has its episodes is opened at once. Otherwise the show is followed
      * (if needed), its episodes are downloaded while [openingShow] holds its key, and then it is opened. If the
-     * download fails, the show stays followed, the error is shown on the search screen and nothing is opened.
+     * download fails, the show stays followed, a [searchError] is shown and nothing is opened.
      */
     fun openResult(result: SearchResult) {
         if (openingShow != null) return
@@ -144,13 +149,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         openingShow = key
         searchError = null
         viewModelScope.launch {
-            val loaded = guarded({ searchError = it.toUiText() }) { repository.refresh(key) } != null
+            val loaded = guarded({ searchError = downloadFailed(result, it) { openResult(result) } }) { repository.refresh(key) } != null
             if (openingShow == key) {
                 openingShow = null
                 if (loaded) showToOpen = key
             }
         }
     }
+
+    /** Called by the search screen once it has shown [error]. A newer error is kept. */
+    fun dismissSearchError(error: SearchError) {
+        if (searchError === error) searchError = null
+    }
+
+    /** Called by the search screen when it is left. */
+    fun leaveSearch() {
+        clearShowToOpen()
+        searchError = null
+    }
+
+    private fun downloadFailed(result: SearchResult, error: Throwable, retry: () -> Unit) =
+        SearchError(UiText.Join(listOf(UiText.Res(R.string.search_download_failed, result.name), error.toUiText())), retry)
 
     /** Called by the search screen once it has opened [showToOpen], or when it is left. */
     fun clearShowToOpen() {

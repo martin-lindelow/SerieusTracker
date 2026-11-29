@@ -18,13 +18,16 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -67,10 +70,25 @@ fun SearchScreen(vm: AppViewModel, onBack: () -> Unit, onOpenShow: (key: String)
     // count as leaving it: the download goes on and the show is opened when it is done.
     val activity = LocalContext.current.findActivity()
     DisposableEffect(Unit) {
-        onDispose { if (activity?.isChangingConfigurations != true) vm.clearShowToOpen() }
+        onDispose { if (activity?.isChangingConfigurations != true) vm.leaveSearch() }
+    }
+    val snackbar = remember { SnackbarHostState() }
+    val errorMessage = vm.searchError?.message?.asString()
+    val retryLabel = stringResource(R.string.action_retry)
+    LaunchedEffect(vm.searchError) {
+        val error = vm.searchError ?: return@LaunchedEffect
+        val answer = snackbar.showSnackbar(
+            message = errorMessage.orEmpty(),
+            actionLabel = retryLabel,
+            withDismissAction = true,
+            duration = SnackbarDuration.Long,
+        )
+        vm.dismissSearchError(error)
+        if (answer == SnackbarResult.ActionPerformed) error.retry()
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.title_search)) },
@@ -107,9 +125,6 @@ fun SearchScreen(vm: AppViewModel, onBack: () -> Unit, onOpenShow: (key: String)
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { vm.search() }),
             )
-            vm.searchError?.let {
-                Text(it.asString(), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
-            }
             if (vm.searching) {
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }

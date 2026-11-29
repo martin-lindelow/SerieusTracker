@@ -42,6 +42,8 @@
     <string name="action_following">Följer</string>
     <string name="action_open_details">Öppna detaljer</string>
     <string name="search_adding">Lägger till %1$s</string>
+    <string name="search_download_failed">Kunde inte hämta %1$s.</string>
+    <string name="action_retry">Försök igen</string>
 
     <!-- Show details -->
     <string name="detail_no_data">Ingen avsnittsdata än. Dra för att uppdatera eller använd uppdateringsknappen.</string>
