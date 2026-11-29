@@ -136,6 +136,7 @@
     <string name="data_format_help">You can also write your own list, for example to bring one over from another app. Each show needs a source (anilist or plex) and either an id or a name. With only a name, the app looks the show up when you import. The title must match exactly (case and punctuation are ignored), and the shows that are not found are listed afterwards. For AniList the id is the number in the web address of the show, such as anilist.co/anime/154587. Under seen, give the episodes of each season as ranges: \"1–12, 14\" means episodes 1 to 12 and 14. AniList shows only have season 1, so \"seen\" can then be just the ranges. Optional: dropped (true) and lastWatched (a date such as 2026–11-20). Press and hold the example to select and copy it.</string>
     <string name="notice_import_unmatched">Could not find: %1$s.</string>
     <string name="import_looking_up">Looking up shows (%1$d/%2$d)…</string>
+    <string name="rate_limit_wait">Waiting for AniList\'s rate limit (%1$d s)…</string>
     <string name="action_share_import_report">Share report</string>
     <string name="import_report_title">SerieusTracker import report</string>
     <string name="action_save_import_report">Save report</string>

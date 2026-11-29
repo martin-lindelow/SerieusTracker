@@ -15,11 +15,20 @@ object Http {
 
     class StatusException(val code: Int, val path: String, val body: String) : IOException("HTTP $code for $path")
 
-    suspend fun text(request: Request, http: OkHttpClient = client): String = withContext(Dispatchers.IO) {
+    /** A response that was read completely: status code, body and a way to look up headers (case does not matter). */
+    class Reply(val code: Int, val path: String, val body: String, val header: (String) -> String?) {
+        val isSuccessful: Boolean get() = code in 200..299
+
+        /** The body, or a [StatusException] if the request failed. */
+        fun text(): String = if (isSuccessful) body else throw StatusException(code, path, body.take(200))
+    }
+
+    suspend fun send(request: Request, http: OkHttpClient = client): Reply = withContext(Dispatchers.IO) {
         http.newCall(request).execute().use { response ->
-            val body = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw StatusException(response.code, request.url.encodedPath, body.take(200))
-            body
+            val headers = response.headers
+            Reply(response.code, request.url.encodedPath, response.body?.string().orEmpty()) { headers[it] }
         }
     }
+
+    suspend fun text(request: Request, http: OkHttpClient = client): String = send(request, http).text()
 }

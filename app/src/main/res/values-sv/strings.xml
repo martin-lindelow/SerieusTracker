@@ -135,6 +135,7 @@
     <string name="data_format_help">Du kan också skriva en egen lista, till exempel för att ta med en lista från en annan app. Varje serie behöver en source (anilist eller plex) och antingen ett id eller ett name. Med bara name söker appen upp serien när du importerar. Titeln måste stämma exakt (versaler och skiljetecken spelar ingen roll), och serier som inte hittas listas efteråt. För AniList är id:t numret i seriens webbadress, till exempel anilist.co/anime/154587. Under seen anger du avsnitten för varje säsong som intervall: \"1–12, 14\" betyder avsnitt 1 till 12 samt 14. AniList–serier har bara säsong 1, så då kan seen vara bara intervallen. Valfritt: dropped (true) och lastWatched (ett datum som 2026-11-20). Tryck och håll på exemplet för att markera och kopiera det.</string>
     <string name="notice_import_unmatched">Hittade inte: %1$s.</string>
     <string name="import_looking_up">Söker upp serier (%1$d/%2$d)…</string>
+    <string name="rate_limit_wait">Väntar på AniLists gräns för antal anrop (%1$d s)…</string>
     <string name="action_share_import_report">Dela rapport</string>
     <string name="import_report_title">Importrapport från SerieusTracker</string>
     <string name="action_save_import_report">Spara rapport</string>

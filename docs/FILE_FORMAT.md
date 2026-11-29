@@ -164,7 +164,7 @@ If an entry has a `name` but no `id`, the app finds the id for you:
 Things to know:
 
 - Plex lookups need a Plex sign-in. Without one the entries are reported as not found, together with the error.
-- AniList limits how fast its public API can be used. Large lists with names only can take a while, and the app shows the progress.
+- AniList limits how fast its public API can be used (currently 30 requests a minute, normally 90). When the limit is reached, the app waits until AniList allows more requests and then continues, and shows how long it is waiting. Large lists with names only can therefore take a few minutes. Giving an `id` avoids the lookup.
 - Matching is exact on purpose. A name with a typo, a missing word or an added season number that is not part of any title is not matched. Use a title as AniList or Plex spells it, or give the `id`.
 
 When a name has been looked up, the title of the matched result replaces the name from the file. For AniList that is the title the app displays (the English title if there is one, otherwise the romaji title), whichever title the name matched.

@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Importing a long list with names only no longer reports names as not found because AniList's rate limit was reached. AniList requests now wait until AniList allows more, and the import shows how long it is waiting. This also applies to refreshing many anime at once and to the Plex history import.
 - Pulling down to refresh, or pressing **Refresh all shows**, now tells you when the refresh failed. The automatic refresh at start stays quiet.
 - An error when refreshing a show from its page is shown on that page, not on the Settings screen.
 

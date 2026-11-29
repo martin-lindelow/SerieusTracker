@@ -9,6 +9,7 @@ import com.mlw.serieustracker.data.Source
 import com.mlw.serieustracker.data.TitleVariants
 import com.mlw.serieustracker.data.objects
 import com.mlw.serieustracker.data.str
+import kotlinx.coroutines.flow.StateFlow
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -20,6 +21,12 @@ import java.time.ZoneId
 /** Anime metadata from AniList's public GraphQL API (no key required). */
 object AniListApi {
     private const val ENDPOINT = "https://graphql.anilist.co"
+
+    /** Every AniList request goes through this, so imports and refreshes stay within AniList's rate limit together. */
+    private val limiter = RateLimiter()
+
+    /** Epoch millis until which AniList requests are paused for the rate limit, or 0 when they are not. */
+    val rateLimitWaitUntil: StateFlow<Long> get() = limiter.waitingUntil
 
     private const val SEARCH_QUERY =
         $$"query($q:String){Page(perPage:20){media(search:$q,type:ANIME,sort:SEARCH_MATCH)" +
@@ -89,7 +96,7 @@ object AniListApi {
         val body = JSONObject().put("query", query).put("variables", variables).toString()
             .toRequestBody("application/json".toMediaType())
         val request = Request.Builder().url(ENDPOINT).post(body).header("Accept", "application/json").build()
-        val json = JSONObject(Http.text(request))
+        val json = JSONObject(limiter.send { Http.send(request) }.text())
         json.optJSONArray("errors")?.let { throw IOException("AniList: " + it.getJSONObject(0).optString("message")) }
         return json.getJSONObject("data")
     }
