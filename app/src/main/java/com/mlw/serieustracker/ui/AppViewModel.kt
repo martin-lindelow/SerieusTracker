@@ -21,6 +21,7 @@ import com.mlw.serieustracker.data.ShowRepository
 import com.mlw.serieustracker.data.Source
 import com.mlw.serieustracker.data.episodeKey
 import com.mlw.serieustracker.data.todayIso
+import com.mlw.serieustracker.network.AniListApi
 import com.mlw.serieustracker.network.AuthExpiredException
 import com.mlw.serieustracker.network.PlexApi
 import kotlinx.coroutines.CancellationException
@@ -49,6 +50,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = ShowRepository(library, plex)
 
     /** Followed shows, sorted by name. */
+    /** Epoch millis until which AniList requests wait for its rate limit, or 0. Shown while importing. */
+    val aniListWaitUntil: StateFlow<Long> = AniListApi.rateLimitWaitUntil
+
     val shows: StateFlow<List<Show>> = library.shows
         .map { map -> map.values.sortedBy { it.name.lowercase() } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, library.shows.value.values.sortedBy { it.name.lowercase() })

@@ -391,7 +391,7 @@ The name did not match any title of a search result exactly. See [known limitati
 
 ## Disclaimer
 
-SerieusTracker is an independent project. It is not affiliated with, endorsed by, or sponsored by AniList or Plex. Names and logos belong to their owners. Please follow the terms of use of the services you connect to, and note that AniList rate limits its public API.
+SerieusTracker is an independent project. It is not affiliated with, endorsed by, or sponsored by AniList or Plex. Names and logos belong to their owners. Please follow the terms of use of the services you connect to, and note that AniList rate limits its public API. The app keeps to that limit: when it is reached, AniList requests wait until AniList allows more.
 
 ## License
 

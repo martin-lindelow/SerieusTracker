@@ -42,8 +42,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -66,6 +68,7 @@ import com.mlw.serieustracker.ui.UiText
 import com.mlw.serieustracker.ui.asString
 import com.mlw.serieustracker.ui.shareImportReport
 import com.mlw.serieustracker.ui.components.SecondaryText
+import kotlinx.coroutines.delay
 import java.text.Collator
 import java.util.Locale
 
@@ -150,7 +153,10 @@ fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> 
             OutlinedButton(onClick = vm::importHistory, enabled = !vm.historyBusy) {
                 Text(stringResource(R.string.history_button))
             }
-            if (vm.historyBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (vm.historyBusy) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                RateLimitWait(vm)
+            }
             vm.history?.let { StatusCard(it, failed = vm.historyFailed) }
             HorizontalDivider()
 
@@ -184,6 +190,7 @@ fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> 
             if (vm.importBusy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 vm.importStatus?.let { SecondaryText(it.asString()) }
+                RateLimitWait(vm)
             }
             vm.importResult?.let { result ->
                 val report = vm.importReport
@@ -203,6 +210,22 @@ fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> 
             FileExample()
         }
     }
+}
+
+/** While AniList requests wait for its rate limit, says so with a countdown, so a long import does not look stuck. */
+@Composable
+private fun RateLimitWait(vm: AppViewModel) {
+    val until by vm.aniListWaitUntil.collectAsState()
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(until) {
+        now = System.currentTimeMillis()
+        while (now < until) {
+            delay(1000)
+            now = System.currentTimeMillis()
+        }
+    }
+    val seconds = (until - now + 999) / 1000
+    if (seconds > 0) SecondaryText(stringResource(R.string.rate_limit_wait, seconds))
 }
 
 @Composable
