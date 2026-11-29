@@ -32,7 +32,8 @@ class ShowRepository(val library: Library, private val plex: PlexApi) {
 
     /**
      * Finds the id of every entry that only has a name, by searching its source for a title that matches exactly
-     * (ignoring case and punctuation). Entries that already have an id are passed through untouched.
+     * (ignoring case and punctuation; see [findTitleMatch]). Anime match on any AniList title variant. Entries that
+     * already have an id are passed through untouched.
      */
     suspend fun resolve(items: List<ListedShow>, onProgress: (done: Int, total: Int) -> Unit): Resolution {
         val total = items.count { it.id == null }
@@ -43,10 +44,9 @@ class ShowRepository(val library: Library, private val plex: PlexApi) {
         val shows = items.mapNotNull { item ->
             if (item.id != null) return@mapNotNull item
             onProgress(++done, total)
-            val wanted = normalizeTitle(item.name)
-            val match = found.getOrPut(item.source to wanted) {
+            val match = found.getOrPut(item.source to normalizeTitle(item.name)) {
                 try {
-                    search(item.source, item.name).firstOrNull { normalizeTitle(it.name) == wanted }
+                    findTitleMatch(search(item.source, item.name), item.name)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -63,8 +63,6 @@ class ShowRepository(val library: Library, private val plex: PlexApi) {
         }
         return Resolution(shows, unmatched, error)
     }
-
-    private fun normalizeTitle(title: String): String = title.lowercase().filter { it.isLetterOrDigit() }
 
     /** Follows [result]. Does nothing if the show is already followed. */
     fun follow(result: SearchResult) = library.update { it.plusFollowed(result) }
@@ -108,7 +106,8 @@ class ShowRepository(val library: Library, private val plex: PlexApi) {
 
     /**
      * Reads watched episodes from the Plex server, adds missing shows and marks episodes as seen.
-     * A show is matched on Plex first; if Plex does not know it, AniList is tried as a fallback for anime.
+     * A show is matched on Plex first; if Plex does not know it, AniList is tried as a fallback for anime,
+     * matching on any AniList title variant.
      */
     suspend fun importHistory(onProgress: (HistoryProgress) -> Unit): HistoryResult {
         onProgress(HistoryProgress.ConnectingToServer)
@@ -124,7 +123,7 @@ class ShowRepository(val library: Library, private val plex: PlexApi) {
             val plexId = PLEX_SHOW_GUID.find(item.guid)?.groupValues?.get(1)
                 ?: runCatching { plex.search(item.title).firstOrNull { it.name.equals(item.title, ignoreCase = true) }?.id }.getOrNull()
             val anime = if (plexId == null) {
-                runCatching { AniListApi.search(item.title).firstOrNull { it.name.equals(item.title, ignoreCase = true) } }.getOrNull()
+                runCatching { findTitleMatch(AniListApi.search(item.title), item.title) }.getOrNull()
             } else {
                 null
             }

@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Anime entries in an import file that have only a `name` now match on every AniList title: English, romaji, native and synonyms, in that order. For example `Sousou no Frieren` now finds *Frieren: Beyond Journey's End*. Matching is still exact (ignoring case and punctuation), and the show keeps its usual title in the app. The AniList fallback of the Plex history import matches the same way.
+
 - Tapping a search result follows the show and opens its page, so you can mark episodes right away. A show you already follow is just opened. The **Follow** button still only follows the show.
 - Errors and short messages (for example "Signed in to Plex" or "Exported") are shown the same way everywhere: in a message at the bottom of the screen. Errors that can be retried get a **Try again** button. The result of an import is shown in a card next to the import button.
 

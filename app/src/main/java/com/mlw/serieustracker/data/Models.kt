@@ -71,9 +71,19 @@ data class SearchResult(
     val name: String,
     val poster: String,
     val subtitle: String,
+    /** Every title the provider knows the show by, used to match import names. Null when the provider has only [name]. */
+    val titles: TitleVariants? = null,
 ) {
     val key: String get() = source.prefix + id
 }
+
+/** A show's titles at AniList. Empty strings mean the title is unknown. */
+data class TitleVariants(
+    val english: String = "",
+    val romaji: String = "",
+    val native: String = "",
+    val synonyms: List<String> = emptyList(),
+)
 
 /**
  * Adds [result] as a new followed show. A show that is already followed is left as it is, so its progress and

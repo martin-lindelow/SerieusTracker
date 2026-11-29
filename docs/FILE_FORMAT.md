@@ -155,16 +155,19 @@ When the import is done, the app reports how many shows were added and how many 
 If an entry has a `name` but no `id`, the app finds the id for you:
 
 1. It searches the entry's `source` (AniList or Plex) for the name.
-2. It accepts the first search result whose title **matches exactly**, ignoring upper/lower case and punctuation. `Attack on Titan`, `attack on titan` and `Attack on Titan!` all match the same title.
+2. It accepts a search result whose title **matches exactly**, ignoring upper/lower case and punctuation. `Attack on Titan`, `attack on titan` and `Attack on Titan!` all match the same title.
+   - For AniList every title of a show counts: the English title, the romaji title, the native (Japanese) title and the synonyms AniList lists. `Frieren: Beyond Journey's End`, `Sousou no Frieren` and `葬送のフリーレン` all find the same show.
+   - If several results match, the English titles of all results are tried first, then the romaji titles, then the native titles, then the synonyms. Within one of these steps the result that AniList ranks highest wins.
+   - For Plex the show's title is compared.
 3. If nothing matches exactly, the entry is **not imported** and its name is listed afterwards. The app never guesses, so a wrong show never gets your progress.
 
 Things to know:
 
 - Plex lookups need a Plex sign-in. Without one the entries are reported as not found, together with the error.
 - AniList limits how fast its public API can be used. Large lists with names only can take a while, and the app shows the progress.
-- **Current limitation:** for AniList the title that is compared is the English title if the show has one, otherwise the romaji title. A romaji name for a show that also has an English title (for example `Sousou no Frieren` for *Frieren: Beyond Journey's End*) is not matched. Use the English title, or give the `id`. Matching against all title variants is planned.
+- Matching is exact on purpose. A name with a typo, a missing word or an added season number that is not part of any title is not matched. Use a title as AniList or Plex spells it, or give the `id`.
 
-When a name has been looked up, the title of the matched result replaces the name from the file.
+When a name has been looked up, the title of the matched result replaces the name from the file. For AniList that is the title the app displays (the English title if there is one, otherwise the romaji title), whichever title the name matched.
 
 ---
 

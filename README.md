@@ -215,7 +215,7 @@ If Plex stops accepting the token, a banner appears on the main screen and Plex 
 Settings → **Plex server**: enter the address of your server, for example `https://my.plex.com:32400`. Then **Get watch history from Plex**:
 
 1. The app connects to the server and reads all episodes marked as watched in its TV libraries (in pages of 500).
-2. Each watched show is matched to a show in the app: first by the Plex id in the show's GUID (`plex://show/<id>`), then by an exact title search on Plex (ignoring case). If Plex does not know the show, an exact title search on AniList is tried as a fallback, for anime. AniList matches only count season 1.
+2. Each watched show is matched to a show in the app: first by the Plex id in the show's GUID (`plex://show/<id>`), then by an exact title search on Plex (ignoring case). If Plex does not know the show, an exact title search on AniList is tried as a fallback, for anime, on any of the show's AniList titles (ignoring case and punctuation). AniList matches only count season 1.
 3. Missing shows are added and episode data is downloaded.
 4. Watched episodes are marked as seen.
 
@@ -290,6 +290,7 @@ app/src/main/
 │   │   ├── Library.kt             The user's list: in-memory StateFlow + persistence + import merge
 │   │   ├── ShowListFile.kt        Export/import file format (writer, tolerant parser, episode ranges)
 │   │   ├── ShowRepository.kt      Combines Library with AniList/Plex: search, refresh, name lookup, history import
+│   │   ├── TitleMatching.kt       Exact title matching of import names against search results
 │   │   ├── Prefs.kt               Settings (server address, client id, token access)
 │   │   └── SecureStore.kt         AES-256-GCM encryption with an Android Keystore key
 │   ├── network/
@@ -350,7 +351,7 @@ The app deliberately uses two different formats:
 
 ## Known limitations
 
-- **Romaji titles and name-only import.** When an import entry has only a `name`, the app searches AniList or Plex and accepts a result whose title matches **exactly** (ignoring case and punctuation). For AniList the title that is compared is the English title if there is one, otherwise the romaji title. A romaji name such as "Sousou no Frieren" is therefore not matched, because the result is called "Frieren: Beyond Journey's End". Use the title shown in the app, or give an `id`. Matching on all title variants is a planned improvement.
+- **Name-only import matches exactly.** When an import entry has only a `name`, the app searches AniList or Plex and accepts a result whose title matches **exactly** (ignoring case and punctuation). For AniList any title of the show counts (English, romaji, native or a synonym), so "Sousou no Frieren" finds "Frieren: Beyond Journey's End". A name with a typo or extra words is not matched. Use a title as the source spells it, or give an `id`. See [Looking up names](docs/FILE_FORMAT.md#looking-up-names).
 - **Anime has one season.** AniList treats each season as its own entry. Follow each season separately. History from Plex is applied only to season 1 of an AniList match.
 - **AniList air dates.** Only the next episode has a date, older episodes show "Date unknown".
 - **Plex is needed for non-anime.** Searching and refreshing Plex shows requires a Plex login.
@@ -377,7 +378,7 @@ The file is not valid JSON, or it has no `shows` list. Check commas and quotatio
 Those entries have an unknown `source` (use `anilist` or `plex`), neither an `id` nor a `name`, or an AniList `id` that is not a plain number.
 
 **Import says "Could not find: …"**
-The name did not match a search result exactly. See [known limitations](#known-limitations); use the title shown in the app or give an `id`.
+The name did not match any title of a search result exactly. See [known limitations](#known-limitations); use a title as AniList or Plex spells it, or give an `id`.
 
 ---
 

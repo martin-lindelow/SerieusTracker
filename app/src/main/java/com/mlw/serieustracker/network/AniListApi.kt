@@ -6,6 +6,7 @@ import com.mlw.serieustracker.data.RemoteShow
 import com.mlw.serieustracker.data.SearchResult
 import com.mlw.serieustracker.data.ShowInfo
 import com.mlw.serieustracker.data.Source
+import com.mlw.serieustracker.data.TitleVariants
 import com.mlw.serieustracker.data.objects
 import com.mlw.serieustracker.data.str
 import okhttp3.MediaType.Companion.toMediaType
@@ -22,7 +23,7 @@ object AniListApi {
 
     private const val SEARCH_QUERY =
         $$"query($q:String){Page(perPage:20){media(search:$q,type:ANIME,sort:SEARCH_MATCH)" +
-            "{id title{romaji english}coverImage{medium}startDate{year}format}}}"
+            "{id title{romaji english native}synonyms coverImage{medium}startDate{year}format}}}"
 
     private const val DETAIL_QUERY =
         $$"query($id:Int){Media(id:$id){title{romaji english}coverImage{medium}status episodes " +
@@ -33,13 +34,21 @@ object AniListApi {
             .getJSONObject("Page").getJSONArray("media").objects()
             .map { media ->
                 val year = media.optJSONObject("startDate")?.optInt("year", 0) ?: 0
+                val title = media.getJSONObject("title")
                 SearchResult(
                     source = Source.ANILIST,
                     id = media.getInt("id").toString(),
-                    name = title(media.getJSONObject("title")),
+                    name = title(title),
                     poster = media.optJSONObject("coverImage")?.str("medium").orEmpty(),
                     subtitle = listOfNotNull(year.takeIf { it > 0 }?.toString(), media.str("format").takeIf { it.isNotEmpty() })
                         .joinToString(" · "),
+                    titles = TitleVariants(
+                        english = title.str("english"),
+                        romaji = title.str("romaji"),
+                        native = title.str("native"),
+                        synonyms = media.optJSONArray("synonyms")?.let { a -> (0 until a.length()).map { a.optString(it) } }
+                            .orEmpty().filter { it.isNotEmpty() },
+                    ),
                 )
             }
 
