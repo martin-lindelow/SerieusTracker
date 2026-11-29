@@ -24,10 +24,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -49,14 +47,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mlw.serieustracker.R
 import com.mlw.serieustracker.data.Source
 import com.mlw.serieustracker.ui.AppViewModel
-import com.mlw.serieustracker.ui.asString
 import com.mlw.serieustracker.ui.components.SecondaryText
 import com.mlw.serieustracker.ui.components.ShowRow
 import com.mlw.serieustracker.ui.theme.findActivity
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen(vm: AppViewModel, onBack: () -> Unit, onOpenShow: (key: String) -> Unit) {
+fun SearchScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> Unit, onOpenShow: (key: String) -> Unit) {
     val shows by vm.shows.collectAsStateWithLifecycle()
     val followed = remember(shows) { shows.map { it.key }.toSet() }
     val focus = remember { FocusRequester() }
@@ -70,21 +67,7 @@ fun SearchScreen(vm: AppViewModel, onBack: () -> Unit, onOpenShow: (key: String)
     // count as leaving it: the download goes on and the show is opened when it is done.
     val activity = LocalContext.current.findActivity()
     DisposableEffect(Unit) {
-        onDispose { if (activity?.isChangingConfigurations != true) vm.leaveSearch() }
-    }
-    val snackbar = remember { SnackbarHostState() }
-    val errorMessage = vm.searchError?.message?.asString()
-    val retryLabel = stringResource(R.string.action_retry)
-    LaunchedEffect(vm.searchError) {
-        val error = vm.searchError ?: return@LaunchedEffect
-        val answer = snackbar.showSnackbar(
-            message = errorMessage.orEmpty(),
-            actionLabel = retryLabel,
-            withDismissAction = true,
-            duration = SnackbarDuration.Long,
-        )
-        vm.dismissSearchError(error)
-        if (answer == SnackbarResult.ActionPerformed) error.retry()
+        onDispose { if (activity?.isChangingConfigurations != true) vm.clearShowToOpen() }
     }
 
     Scaffold(

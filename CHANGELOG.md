@@ -9,7 +9,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Tapping a search result follows the show and opens its page, so you can mark episodes right away. A show you already follow is just opened. The **Follow** button still only follows the show.
-- Errors on the search screen are shown as a message at the bottom of the screen with a **Try again** button, instead of as text under the search field.
+- Errors and short messages (for example "Signed in to Plex" or "Exported") are shown the same way everywhere: in a message at the bottom of the screen. Errors that can be retried get a **Try again** button. The result of an import is shown in a card next to the import button.
+
+### Fixed
+
+- Pulling down to refresh, or pressing **Refresh all shows**, now tells you when the refresh failed. The automatic refresh at start stays quiet.
+- An error when refreshing a show from its page is shown on that page, not on the Settings screen.
 
 ## [0.2.0] - 2026-11-29
 

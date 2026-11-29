@@ -43,7 +43,7 @@
     <string name="action_following">Following</string>
     <string name="action_open_details">Open details</string>
     <string name="search_adding">Adding %1$s</string>
-    <string name="search_download_failed">Could not download %1$s.</string>
+    <string name="error_download_show">Could not download %1$s.</string>
     <string name="action_retry">Try again</string>
 
     <!-- Show details -->

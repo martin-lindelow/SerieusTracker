@@ -35,8 +35,8 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.time.Duration.Companion.milliseconds
 
-/** An error on the search screen, shown as a snackbar whose action runs [retry]. */
-class SearchError(val message: UiText, val retry: () -> Unit)
+/** A short message shown in a snackbar. With [retry], the snackbar gets a Try again action that runs it. */
+class AppMessage(val text: UiText, val retry: (() -> Unit)? = null)
 
 /** Holds all app state. Screens read it and call the functions below; they never touch the data layer directly. */
 class AppViewModel(application: Application) : AndroidViewModel(application) {
@@ -51,6 +51,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         .map { map -> map.values.sortedBy { it.name.lowercase() } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, library.shows.value.values.sortedBy { it.name.lowercase() })
 
+    /** The message the snackbar shows next, on whichever screen is open. */
+    var message by mutableStateOf<AppMessage?>(null); private set
+
     var refreshing by mutableStateOf(false); private set
     var authExpired by mutableStateOf(false); private set
 
@@ -58,7 +61,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var searchSource by mutableStateOf(Source.ANILIST); private set
     var searchQuery by mutableStateOf("")
     var searchResults by mutableStateOf<List<SearchResult>?>(null); private set
-    var searchError by mutableStateOf<SearchError?>(null); private set
     var searching by mutableStateOf(false); private set
 
     /** The key of the search result that is being followed before its details are opened. */
@@ -71,7 +73,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var plexLoggedIn by mutableStateOf(prefs.plexToken.isNotEmpty()); private set
     var serverUrl by mutableStateOf(prefs.serverUrl); private set
     var loginUrl by mutableStateOf<String?>(null); private set
-    var notice by mutableStateOf<UiText?>(null); private set
     var diagnostic by mutableStateOf<UiText?>(null); private set
 
     // Watch history import
@@ -82,6 +83,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     // Import of a list file
     var importBusy by mutableStateOf(false); private set
     var importStatus by mutableStateOf<UiText?>(null); private set
+    var importResult by mutableStateOf<UiText?>(null); private set
 
     private var loginJob: Job? = null
 
@@ -91,17 +93,32 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- Refreshing ------------------------------------------------------------------------
 
-    fun refreshAll(force: Boolean) {
+    /**
+     * Refreshes the shows that are due, or all when [force]. When [report] (the user asked for the refresh), an error
+     * is shown in a snackbar; the automatic refresh at start stays quiet, for example when the device is offline.
+     */
+    fun refreshAll(force: Boolean, report: Boolean = false) {
         if (refreshing) return
         viewModelScope.launch {
             refreshing = true
-            if (repository.refreshAll(force) is AuthExpiredException) authExpired = true
+            val error = repository.refreshAll(force)
+            if (error is AuthExpiredException) authExpired = true
+            if (error != null && report) message = AppMessage(error.toUiText()) { refreshAll(force, report) }
             refreshing = false
         }
     }
 
     fun refreshShow(key: String) {
-        viewModelScope.launch { guarded({ notice = it.toUiText() }) { repository.refresh(key) } }
+        viewModelScope.launch {
+            guarded({ error -> message = downloadFailed(library.shows.value[key]?.name.orEmpty(), error) { refreshShow(key) } }) {
+                repository.refresh(key)
+            }
+        }
+    }
+
+    /** Called once the snackbar has shown [shown]. A newer message is kept. */
+    fun dismissMessage(shown: AppMessage) {
+        if (message === shown) message = null
     }
 
     // ---- Search ----------------------------------------------------------------------------
@@ -109,7 +126,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun updateSearchSource(source: Source) {
         searchSource = source
         searchResults = null
-        searchError = null
     }
 
     fun search() {
@@ -117,8 +133,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (query.isEmpty()) return
         viewModelScope.launch {
             searching = true
-            searchError = null
-            searchResults = guarded({ searchError = SearchError(it.toUiText(), ::search) }) { repository.search(searchSource, query) }
+            searchResults = guarded({ message = AppMessage(it.toUiText(), ::search) }) { repository.search(searchSource, query) }
             searching = false
         }
     }
@@ -126,14 +141,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun follow(result: SearchResult) {
         repository.follow(result)
         viewModelScope.launch {
-            guarded({ searchError = downloadFailed(result, it) { follow(result) } }) { repository.refresh(result.key) }
+            guarded({ message = downloadFailed(result.name, it) { follow(result) } }) { repository.refresh(result.key) }
         }
     }
 
     /**
      * Opens a search result. A followed show that has its episodes is opened at once. Otherwise the show is followed
      * (if needed), its episodes are downloaded while [openingShow] holds its key, and then it is opened. If the
-     * download fails, the show stays followed, a [searchError] is shown and nothing is opened.
+     * download fails, the show stays followed, a [message] is shown and nothing is opened.
      */
     fun openResult(result: SearchResult) {
         if (openingShow != null) return
@@ -147,29 +162,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             OpenStep.DOWNLOAD_THEN_OPEN -> Unit
         }
         openingShow = key
-        searchError = null
         viewModelScope.launch {
-            val loaded = guarded({ searchError = downloadFailed(result, it) { openResult(result) } }) { repository.refresh(key) } != null
+            val error = runCatching { repository.refresh(key) }.exceptionOrNull()
+            if (error is CancellationException) throw error
+            if (error is AuthExpiredException) authExpired = true
+            // Once the user has left the search screen, nothing is opened and the error is not shown either: the show
+            // is followed, and tapping it again downloads its episodes.
             if (openingShow == key) {
                 openingShow = null
-                if (loaded) showToOpen = key
+                if (error == null) showToOpen = key else message = downloadFailed(result.name, error) { openResult(result) }
             }
         }
     }
 
-    /** Called by the search screen once it has shown [error]. A newer error is kept. */
-    fun dismissSearchError(error: SearchError) {
-        if (searchError === error) searchError = null
-    }
-
-    /** Called by the search screen when it is left. */
-    fun leaveSearch() {
-        clearShowToOpen()
-        searchError = null
-    }
-
-    private fun downloadFailed(result: SearchResult, error: Throwable, retry: () -> Unit) =
-        SearchError(UiText.Join(listOf(UiText.Res(R.string.search_download_failed, result.name), error.toUiText())), retry)
+    private fun downloadFailed(name: String, error: Throwable, retry: () -> Unit) =
+        AppMessage(UiText.Join(listOf(UiText.Res(R.string.error_download_show, name), error.toUiText())), retry)
 
     /** Called by the search screen once it has opened [showToOpen], or when it is left. */
     fun clearShowToOpen() {
@@ -234,16 +241,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         plexLoggedIn = prefs.plexToken.isNotEmpty()
                         authExpired = false
                         loginUrl = null
-                        notice = UiText.Res(R.string.notice_logged_in)
+                        message = AppMessage(UiText.Res(R.string.notice_logged_in))
                         refreshAll(force = true)
                         return@launch
                     }
                 }
-                notice = UiText.Res(R.string.notice_login_timeout)
+                message = AppMessage(UiText.Res(R.string.notice_login_timeout), ::startLogin)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                notice = e.toUiText()
+                message = AppMessage(e.toUiText(), ::startLogin)
             }
             loginUrl = null
         }
@@ -258,13 +265,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         prefs.plexToken = token.trim()
         plexLoggedIn = prefs.plexToken.isNotEmpty()
         authExpired = false
-        notice = UiText.Res(R.string.notice_token_saved)
+        message = AppMessage(UiText.Res(R.string.notice_token_saved))
     }
 
     fun logout() {
         prefs.plexToken = ""
         plexLoggedIn = false
-        notice = UiText.Res(R.string.notice_signed_out)
+        message = AppMessage(UiText.Res(R.string.notice_signed_out))
     }
 
     fun saveServerUrl(input: String) {
@@ -272,7 +279,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (value.isNotEmpty() && !value.contains("://")) value = "https://$value"
         prefs.serverUrl = value
         serverUrl = value
-        notice = UiText.Res(if (value.isEmpty()) R.string.notice_server_cleared else R.string.notice_server_saved)
+        message = AppMessage(UiText.Res(if (value.isEmpty()) R.string.notice_server_cleared else R.string.notice_server_saved))
     }
 
     fun testPlex() {
@@ -308,15 +315,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun exportTo(uri: Uri) {
         viewModelScope.launch {
-            notice = try {
+            message = try {
                 withContext(Dispatchers.IO) {
                     getApplication<Application>().contentResolver.openOutputStream(uri)!!.use { it.write(library.export().toByteArray()) }
                 }
-                UiText.Res(R.string.notice_exported)
+                AppMessage(UiText.Res(R.string.notice_exported))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                UiText.Res(R.string.notice_export_failed)
+                AppMessage(UiText.Res(R.string.notice_export_failed)) { exportTo(uri) }
             }
         }
     }
@@ -324,9 +331,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun importFrom(uri: Uri) {
         if (importBusy) return
         importBusy = true
+        importResult = null
         viewModelScope.launch {
             try {
-                notice = try {
+                importResult = try {
                     val text = withContext(Dispatchers.IO) {
                         getApplication<Application>().contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() }
                     }
@@ -340,7 +348,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    UiText.Res(R.string.notice_import_failed)
+                    message = AppMessage(UiText.Res(R.string.notice_import_failed))
+                    null
                 }
             } finally {
                 importBusy = false
