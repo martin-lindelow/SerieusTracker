@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Share report** on the result of an import shares a JSON report: every entry that could not be read and why, every name that was not found with the closest search results, and every name that was found. Useful for fixing an import file, alone or with an AI assistant.
 - [docs/IMPORT_WITH_AI.md](docs/IMPORT_WITH_AI.md): a ready-made prompt for converting another app's export into an import file with an AI assistant.
 
 ### Changed

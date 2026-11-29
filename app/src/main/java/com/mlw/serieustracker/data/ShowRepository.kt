@@ -17,8 +17,24 @@ sealed interface HistoryProgress {
     data class LoadingShows(val count: Int) : HistoryProgress
 }
 
-/** The entries of an import file with ids filled in where possible, the names that were not found, and the first lookup error. */
-class Resolution(val shows: List<ListedShow>, val unmatched: List<String>, val error: Throwable?)
+/**
+ * How one name from an import file was looked up: the result it matched (null if none), the first search results
+ * as candidates, and the error if the search failed.
+ */
+class NameLookup(
+    val source: Source,
+    val name: String,
+    val match: SearchResult?,
+    val candidates: List<SearchResult>,
+    val error: Throwable?,
+)
+
+/**
+ * The entries of an import file with ids filled in where possible, every name lookup, and the first lookup error.
+ */
+class Resolution(val shows: List<ListedShow>, val lookups: List<NameLookup>, val error: Throwable?) {
+    val unmatched: List<String> get() = lookups.filter { it.match == null }.map { it.name }
+}
 
 data class HistoryResult(val server: String, val added: Int, val marked: Int, val unmatched: List<String>)
 
@@ -39,29 +55,27 @@ class ShowRepository(val library: Library, private val plex: PlexApi) {
         val total = items.count { it.id == null }
         var done = 0
         var error: Throwable? = null
-        val unmatched = mutableListOf<String>()
-        val found = mutableMapOf<Pair<Source, String>, SearchResult?>()
+        val lookups = mutableListOf<NameLookup>()
+        val found = mutableMapOf<Pair<Source, String>, NameLookup>()
         val shows = items.mapNotNull { item ->
             if (item.id != null) return@mapNotNull item
             onProgress(++done, total)
-            val match = found.getOrPut(item.source to normalizeTitle(item.name)) {
+            val cached = found.getOrPut(item.source to normalizeTitle(item.name)) {
                 try {
-                    findTitleMatch(search(item.source, item.name), item.name)
+                    val results = search(item.source, item.name)
+                    NameLookup(item.source, item.name, findTitleMatch(results, item.name), results.take(CANDIDATES), null)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     if (error == null) error = e
-                    null
+                    NameLookup(item.source, item.name, null, emptyList(), e)
                 }
             }
-            if (match == null) {
-                unmatched += item.name
-                null
-            } else {
-                item.copy(id = match.id, name = match.name)
-            }
+            val lookup = NameLookup(item.source, item.name, cached.match, cached.candidates, cached.error)
+            lookups += lookup
+            lookup.match?.let { item.copy(id = it.id, name = it.name) }
         }
-        return Resolution(shows, unmatched, error)
+        return Resolution(shows, lookups, error)
     }
 
     /** Follows [result]. Does nothing if the show is already followed. */
@@ -174,6 +188,8 @@ class ShowRepository(val library: Library, private val plex: PlexApi) {
     private companion object {
         const val STALE_MS = 6 * 60 * 60 * 1000L
         const val PARALLEL_REFRESHES = 3
+        /** How many search results an import report lists for a name that was not found. */
+        const val CANDIDATES = 3
         val PLEX_SHOW_GUID = Regex("^plex://show/([0-9a-f]+)")
     }
 }

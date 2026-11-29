@@ -25,7 +25,20 @@ data class ListedShow(
     val lastWatched: Long,
 )
 
-class ParsedList(val shows: List<ListedShow>, val skipped: Int)
+/** Why an entry in an import file could not be used. [code] is what the import report writes. */
+enum class SkipReason(val code: String) {
+    NOT_AN_OBJECT("not_an_object"),
+    UNKNOWN_SOURCE("unknown_source"),
+    NO_ID_OR_NAME("no_id_or_name"),
+    INVALID_ANILIST_ID("invalid_anilist_id"),
+}
+
+/** An entry that was skipped: its position in the `shows` array (from 0), the entry as it was in the file, and why. */
+class SkippedEntry(val index: Int, val entry: Any?, val reason: SkipReason)
+
+class ParsedList(val shows: List<ListedShow>, val skippedEntries: List<SkippedEntry>) {
+    val skipped: Int get() = skippedEntries.size
+}
 
 /**
  * The export/import file format. It is meant to be easy to read and to write by hand:
@@ -102,20 +115,24 @@ object ShowListFile {
 
     private fun parseArray(array: JSONArray): ParsedList {
         val shows = mutableListOf<ListedShow>()
-        var skipped = 0
+        val skipped = mutableListOf<SkippedEntry>()
         for (index in 0 until array.length()) {
-            val show = array.optJSONObject(index)?.let { parseShow(it) }
-            if (show != null) shows += show else skipped++
+            val value = array.opt(index)
+            when (val entry = if (value is JSONObject) parseShow(value) else SkipReason.NOT_AN_OBJECT) {
+                is ListedShow -> shows += entry
+                is SkipReason -> skipped += SkippedEntry(index, value, entry)
+            }
         }
         return ParsedList(shows, skipped)
     }
 
-    private fun parseShow(item: JSONObject): ListedShow? {
-        val source = sourceOf(item.opt("source")) ?: return null
+    /** The show, or the [SkipReason] why the entry cannot be used. */
+    private fun parseShow(item: JSONObject): Any {
+        val source = sourceOf(item.opt("source")) ?: return SkipReason.UNKNOWN_SOURCE
         val id = idOf(item.opt("id"))
         val name = item.str("name").trim()
-        if (id == null && name.isEmpty()) return null
-        if (id != null && source == Source.ANILIST && !id.isPlainNumber()) return null
+        if (id == null && name.isEmpty()) return SkipReason.NO_ID_OR_NAME
+        if (id != null && source == Source.ANILIST && !id.isPlainNumber()) return SkipReason.INVALID_ANILIST_ID
         return ListedShow(
             source = source,
             id = id,

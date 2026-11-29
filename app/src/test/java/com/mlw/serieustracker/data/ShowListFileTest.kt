@@ -221,6 +221,27 @@ class ShowListFileTest {
     }
 
     @Test
+    fun skippedEntriesKeepTheirPositionAndReason() {
+        val parsed = ShowListFile.parse(
+            """
+            [
+              {"name": "Ok", "source": "anilist", "id": 1},
+              {"name": "No source", "id": 2},
+              {"source": "plex"},
+              {"name": "Bad id", "source": "anilist", "id": "abc"},
+              42
+            ]
+            """.trimIndent(),
+        )
+        assertEquals(listOf(1, 2, 3, 4), parsed.skippedEntries.map { it.index })
+        assertEquals(
+            listOf(SkipReason.UNKNOWN_SOURCE, SkipReason.NO_ID_OR_NAME, SkipReason.INVALID_ANILIST_ID, SkipReason.NOT_AN_OBJECT),
+            parsed.skippedEntries.map { it.reason },
+        )
+        assertEquals(42, parsed.skippedEntries.last().entry)
+    }
+
+    @Test
     fun sourceIsCaseInsensitive() {
         assertEquals(Source.ANILIST, parseOne("""{"name": "A", "source": "AniList", "id": 1}""").source)
         assertEquals(Source.PLEX, parseOne("""{"name": "A", "source": " PLEX ", "id": "x"}""").source)

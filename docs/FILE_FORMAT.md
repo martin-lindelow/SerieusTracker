@@ -183,6 +183,44 @@ A malformed `seen` or `lastWatched` does not make an entry fail: the unreadable 
 
 ---
 
+## Import report
+
+The message after an import lists only the first few names that were not found. For the full picture, press **Share report** on the import result. It shares a JSON report of the import (as a file, and also as text when it is short) that you can save, copy or give to an AI assistant to fix the import file. The report stays on your device unless you share it.
+
+```json
+{
+  "app": "SerieusTracker",
+  "report": "import",
+  "reportVersion": 1,
+  "appVersion": "0.3.0",
+  "createdAt": "2026-11-29T12:00:00Z",
+  "summary": {"entries": 4, "added": 1, "marked": 12, "skipped": 1, "lookedUp": 3, "found": 1, "notFound": 2},
+  "notFound": [
+    {"name": "Frieren Season 2", "source": "anilist", "candidates": [
+      {"id": "182255", "title": "Frieren: Beyond Journey's End Season 2", "subtitle": "2026 · TV", "english": "Frieren: Beyond Journey's End Season 2", "romaji": "Sousou no Frieren 2nd Season", "native": "葬送のフリーレン 第2期", "synonyms": ["…"]}
+    ]},
+    {"name": "Severance", "source": "plex", "error": "…", "candidates": []}
+  ],
+  "skipped": [
+    {"index": 3, "reason": "unknown_source", "entry": {"name": "Dark", "source": "netflix"}}
+  ],
+  "found": [
+    {"name": "Sousou no Frieren", "source": "anilist", "id": "154587", "title": "Frieren: Beyond Journey's End"}
+  ]
+}
+```
+
+| Part       | Description                                                                                                                                                                                                                                                                                    |
+|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `summary`  | `entries` in the file, shows `added`, episodes `marked` as seen, entries `skipped`, names `lookedUp`, and how many of those were `found` or not (`notFound`).                                                                                                                                  |
+| `notFound` | Every name that did not match, in file order. `candidates` are the first search results (at most three) with all their titles, so the right title or `id` can be picked. `error` is present when the search itself failed, for example without network or a Plex sign-in; then there are no candidates. |
+| `skipped`  | Every entry that could not be read: its position in the `shows` array (`index`, counted from 0), the `reason`, and the `entry` as it was in the file. Reasons: `not_an_object`, `unknown_source` (missing or not `anilist`/`plex`), `no_id_or_name`, `invalid_anilist_id`.                 |
+| `found`    | Every name that matched, with the `id` and displayed `title` it matched, so wrong matches are easy to spot.                                                                                                                                                                                  |
+
+Ids in the report are always strings. Fields may be added in later versions; `reportVersion` changes only if the report changes in an incompatible way.
+
+---
+
 ## Converting a list from another app
 
 Most apps can export a list as CSV or JSON with at least a title and the number of watched episodes. Converting that to this format takes a few lines. This Python example turns a CSV file with the columns `title` and `watched` into an import file for anime:
