@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,6 +49,7 @@ import com.mlw.serieustracker.ui.AppViewModel
 import com.mlw.serieustracker.ui.asString
 import com.mlw.serieustracker.ui.components.SecondaryText
 import com.mlw.serieustracker.ui.components.ShowRow
+import com.mlw.serieustracker.ui.theme.findActivity
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,8 +63,12 @@ fun SearchScreen(vm: AppViewModel, onBack: () -> Unit, onOpenShow: (key: String)
         onOpenShow(key)
         vm.clearShowToOpen()
     }
-    // A show that is still being added is not opened once the user has left this screen.
-    DisposableEffect(Unit) { onDispose { vm.clearShowToOpen() } }
+    // A show that is still being added is not opened once the user has left this screen. Rotating the screen does not
+    // count as leaving it: the download goes on and the show is opened when it is done.
+    val activity = LocalContext.current.findActivity()
+    DisposableEffect(Unit) {
+        onDispose { if (activity?.isChangingConfigurations != true) vm.clearShowToOpen() }
+    }
 
     Scaffold(
         topBar = {

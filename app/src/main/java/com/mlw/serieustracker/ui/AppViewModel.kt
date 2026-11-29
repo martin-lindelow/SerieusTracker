@@ -126,18 +126,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Opens a search result. A show that is already followed is opened at once. Otherwise it is followed, its
-     * episodes are downloaded while [openingShow] holds its key, and then it is opened. If the download fails, the
-     * show stays followed, the error is shown on the search screen and nothing is opened.
+     * Opens a search result. A followed show that has its episodes is opened at once. Otherwise the show is followed
+     * (if needed), its episodes are downloaded while [openingShow] holds its key, and then it is opened. If the
+     * download fails, the show stays followed, the error is shown on the search screen and nothing is opened.
      */
     fun openResult(result: SearchResult) {
         if (openingShow != null) return
         val key = result.key
-        if (key in library.shows.value) {
-            showToOpen = key
-            return
+        when (openStep(library.shows.value[key])) {
+            OpenStep.OPEN -> {
+                showToOpen = key
+                return
+            }
+            OpenStep.FOLLOW_THEN_OPEN -> repository.follow(result)
+            OpenStep.DOWNLOAD_THEN_OPEN -> Unit
         }
-        repository.follow(result)
         openingShow = key
         searchError = null
         viewModelScope.launch {
