@@ -27,14 +27,16 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -60,13 +62,14 @@ import androidx.compose.ui.unit.dp
 import com.mlw.serieustracker.R
 import com.mlw.serieustracker.data.todayIso
 import com.mlw.serieustracker.ui.AppViewModel
+import com.mlw.serieustracker.ui.UiText
 import com.mlw.serieustracker.ui.asString
 import com.mlw.serieustracker.ui.components.SecondaryText
 import java.text.Collator
 import java.util.Locale
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri?.let(vm::exportTo)
@@ -76,11 +79,10 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     }
     // Open the Plex approval page as soon as the sign-in PIN exists.
     LaunchedEffect(vm.loginUrl) { vm.loginUrl?.let(uriHandler::openUri) }
-    // Notices are shown at the top, so bring them into view, e.g. after pressing Import at the bottom.
     val scroll = rememberScrollState()
-    LaunchedEffect(vm.notice) { if (vm.notice != null) scroll.animateScrollTo(0) }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.title_settings)) },
@@ -96,8 +98,6 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             Modifier.padding(padding).fillMaxSize().verticalScroll(scroll).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            vm.notice?.let { Text(it.asString(), color = MaterialTheme.colorScheme.primary) }
-
             // ---- Plex account ----
             SectionTitle(R.string.section_plex_account)
             Text(stringResource(if (vm.plexLoggedIn) R.string.plex_signed_in else R.string.plex_signed_out))
@@ -146,7 +146,8 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             OutlinedButton(onClick = vm::importHistory, enabled = !vm.historyBusy) {
                 Text(stringResource(R.string.history_button))
             }
-            HistoryStatus(vm)
+            if (vm.historyBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            vm.history?.let { StatusCard(it, failed = vm.historyFailed) }
             HorizontalDivider()
 
             // ---- Connection test ----
@@ -165,7 +166,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             // ---- Data ----
             SectionTitle(R.string.section_data)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { vm.refreshAll(force = true) }) { Text(stringResource(R.string.action_refresh_all)) }
+                OutlinedButton(onClick = { vm.refreshAll(force = true, report = true) }) { Text(stringResource(R.string.action_refresh_all)) }
             }
             SecondaryText(stringResource(R.string.data_explanation))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -180,6 +181,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 vm.importStatus?.let { SecondaryText(it.asString()) }
             }
+            vm.importResult?.let { StatusCard(it, failed = false) }
             SecondaryText(stringResource(R.string.data_format_help))
             FileExample()
         }
@@ -289,13 +291,14 @@ private val FILE_EXAMPLE = """
     }
 """.trimIndent()
 
-/** Progress bar while the import runs, then a clearly visible result (or error) card. */
+/**
+ * The progress or result of an import, next to the button that started it. Results can list many names, so they are
+ * shown here instead of in a snackbar.
+ */
 @Composable
-private fun HistoryStatus(vm: AppViewModel) {
-    if (vm.historyBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
-    val status = vm.history ?: return
-    val container = if (vm.historyFailed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+private fun StatusCard(text: UiText, failed: Boolean) {
+    val container = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = container)) {
-        Text(status.asString(), Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+        Text(text.asString(), Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
     }
 }

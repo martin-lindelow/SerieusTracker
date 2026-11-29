@@ -164,7 +164,7 @@ Tap a show to open its page. From there you can:
 
 ### Refreshing
 
-Pull down on any list to refresh all shows. Dropped shows are skipped, except that a dropped show that has no data at all (for example after an import) is fetched once so that it gets a title and a poster.
+Pull down on any list to refresh all shows. If the refresh fails, a message at the bottom of the screen says why, with **Try again**; the automatic refresh when the app starts does not show errors. Dropped shows are skipped, except that a dropped show that has no data at all (for example after an import) is fetched once so that it gets a title and a poster.
 
 ---
 
@@ -316,6 +316,7 @@ app/src/main/
 - **`Library`** is the single source of truth for the list. It exposes a `StateFlow<Map<String, Show>>`, applies every change in memory first and then writes the file in the background.
 - **`ShowRepository`** is the only place that combines the local list with remote data, so the UI never talks to the network directly.
 - **Shows are keyed** by a source prefix plus id (`al154587`, `px5d9c…`), so AniList and Plex ids can never collide.
+- **Messages.** Short messages and errors are shown in one snackbar for the whole app (`AppMessage` in the ViewModel, shown by `AppNavigation`); an `AppMessage` with a retry function gets a **Try again** action. Persistent states, such as an expired Plex sign-in, use a banner, and the progress and results of imports are shown in cards in Settings.
 - **`UiText`** lets the ViewModel produce messages (with string resources, plurals and arguments) without holding a `Context`; they are turned into text in the UI and therefore follow the selected language.
 - Errors from the network are mapped to readable messages (expired Plex login, unreachable server, HTTP error, no connection).
 

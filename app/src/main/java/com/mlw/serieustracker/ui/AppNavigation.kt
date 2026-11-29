@@ -10,13 +10,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -24,6 +30,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.mlw.serieustracker.R
 import com.mlw.serieustracker.ui.screens.DetailScreen
 import com.mlw.serieustracker.ui.screens.MainScreen
 import com.mlw.serieustracker.ui.screens.SearchScreen
@@ -38,6 +45,8 @@ private const val SHOW = "show"
 @Composable
 fun AppNavigation(vm: AppViewModel = viewModel()) {
     val nav = rememberNavController()
+    val snackbar = remember { SnackbarHostState() }
+    AppMessages(vm, snackbar)
     val density = LocalDensity.current
     val navigationBarHeight = with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
     BlackNavigationBarStyle()
@@ -52,22 +61,45 @@ fun AppNavigation(vm: AppViewModel = viewModel()) {
                     composable(MAIN) {
                         MainScreen(
                             vm = vm,
+                            snackbar = snackbar,
                             onSearch = { nav.navigate(SEARCH) },
                             onSettings = { nav.navigate(SETTINGS) },
                             onOpenShow = { key -> nav.navigate("$SHOW/$key") },
                         )
                     }
                     composable(SEARCH) {
-                        SearchScreen(vm, onBack = { nav.popBackStack() }, onOpenShow = { key -> nav.navigate("$SHOW/$key") })
+                        SearchScreen(vm, snackbar, onBack = { nav.popBackStack() }, onOpenShow = { key -> nav.navigate("$SHOW/$key") })
                     }
-                    composable(SETTINGS) { SettingsScreen(vm, onBack = { nav.popBackStack() }) }
+                    composable(SETTINGS) { SettingsScreen(vm, snackbar, onBack = { nav.popBackStack() }) }
                     composable("$SHOW/{key}", arguments = listOf(navArgument("key") { type = NavType.StringType })) { entry ->
-                        DetailScreen(vm, key = entry.arguments?.getString("key").orEmpty(), onBack = { nav.popBackStack() })
+                        DetailScreen(vm, snackbar, key = entry.arguments?.getString("key").orEmpty(), onBack = { nav.popBackStack() })
                     }
                 }
             }
             Box(Modifier.fillMaxWidth().height(navigationBarHeight).background(Color.Black))
         }
+    }
+}
+
+/**
+ * Shows the view model's messages, one at a time, in the snackbar of whichever screen is open. A message with a retry
+ * function gets a Try again action and stays longer.
+ */
+@Composable
+private fun AppMessages(vm: AppViewModel, snackbar: SnackbarHostState) {
+    val text = vm.message?.text?.asString()
+    val retryLabel = stringResource(R.string.action_retry)
+    LaunchedEffect(vm.message) {
+        val message = vm.message ?: return@LaunchedEffect
+        val retry = message.retry
+        val answer = snackbar.showSnackbar(
+            message = text.orEmpty(),
+            actionLabel = if (retry != null) retryLabel else null,
+            withDismissAction = retry != null,
+            duration = if (retry != null) SnackbarDuration.Long else SnackbarDuration.Short,
+        )
+        vm.dismissMessage(message)
+        if (answer == SnackbarResult.ActionPerformed) retry?.invoke()
     }
 }
 
