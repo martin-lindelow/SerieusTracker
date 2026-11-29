@@ -208,6 +208,8 @@ Copy the file to the phone and use **Settings → Data → Import**. Shows that 
 
 If your other app uses AniList, its export contains AniList ids. Using those as `id` avoids the name lookup altogether and is more reliable.
 
+To let an AI assistant do the conversion, use the ready-made prompt in [IMPORT_WITH_AI.md](IMPORT_WITH_AI.md). It has the AI read this file and write name-only entries, which the app then looks up when you import.
+
 ---
 
 ## Compatibility

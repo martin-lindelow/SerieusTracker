@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- [docs/IMPORT_WITH_AI.md](docs/IMPORT_WITH_AI.md): a ready-made prompt for converting another app's export into an import file with an AI assistant.
+
 ### Changed
 
 - Anime entries in an import file that have only a `name` now match on every AniList title: English, romaji, native and synonyms, in that order. For example `Sousou no Frieren` now finds *Frieren: Beyond Journey's End*. Matching is still exact (ignoring case and punctuation), and the show keeps its usual title in the app. The AniList fallback of the Plex history import matches the same way.
