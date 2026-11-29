@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
 ### Added
 
 - **Save report** and **Share report** on the result of an import save or share a JSON report: every entry that could not be read and why, every name that was not found with the closest search results, and every name that was found. Useful for fixing an import file, alone or with an AI assistant.
@@ -51,6 +53,7 @@ First public release.
 - English and Swedish, with a per-app language picker.
 - The Plex sign-in token is stored encrypted with a key in the Android Keystore.
 
-[Unreleased]: https://github.com/martin-lindelow/SerieusTracker/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/martin-lindelow/SerieusTracker/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/martin-lindelow/SerieusTracker/releases/tag/v0.3.0
 [0.2.0]: https://github.com/martin-lindelow/SerieusTracker/releases/tag/v0.2.0
 [0.1.0]: https://github.com/martin-lindelow/SerieusTracker/releases/tag/v0.1.0
