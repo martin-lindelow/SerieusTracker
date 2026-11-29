@@ -14,7 +14,7 @@ An Android app for keeping track of the TV series and anime you follow: what has
 - **Anime** is looked up on [AniList](https://anilist.co) (no account needed).
 - **Other series** are looked up through [Plex](https://www.plex.tv) (a free Plex account is needed).
 - Your list lives **on your device**. There is no SerieusTracker account and no server of its own.
-- The backup file is plain, human-readable JSON that you can also write by hand, so you can bring a list over from another app. See [docs/FILE_FORMAT.md](docs/FILE_FORMAT.md).
+- The backup file is plain, human-readable JSON that you can also write by hand, so you can bring a list over from another app. See [docs/FILE_FORMAT.md](docs/FILE_FORMAT.md), or let an AI assistant convert your old app's export with the prompt in [docs/IMPORT_WITH_AI.md](docs/IMPORT_WITH_AI.md).
 
 <table>
   <tr>
@@ -34,6 +34,7 @@ An Android app for keeping track of the TV series and anime you follow: what has
 - [How the app works](#how-the-app-works)
 - [Using the app](#using-the-app)
 - [Export and import](#export-and-import)
+  - [Moving from another app](#moving-from-another-app)
 - [Plex integration](#plex-integration)
 - [Languages](#languages)
 - [Building from source](#building-from-source)
@@ -67,6 +68,7 @@ An Android app for keeping track of the TV series and anime you follow: what has
 - Export to a small, readable JSON file and import it again, on the same or another device.
 - Import is additive: it never removes shows or unmarks episodes.
 - Entries in an import file can be given by **name only**; the app looks up the id for you.
+- Coming from another app: a [ready-made AI prompt](docs/IMPORT_WITH_AI.md) turns its export into an import file.
 
 **Other**
 
@@ -197,6 +199,10 @@ The same format works for lists you write yourself, and entries may identify a s
 After an import the app shows how many shows were added and how many episodes were marked, how many entries could not be read, and which names could not be found.
 
 The complete specification, with all fields, accepted shapes and edge cases, is in **[docs/FILE_FORMAT.md](docs/FILE_FORMAT.md)**.
+
+### Moving from another app
+
+Export your list from the old app and give it to an AI assistant together with the prompt in **[docs/IMPORT_WITH_AI.md](docs/IMPORT_WITH_AI.md)**. The AI works out which data is the title and your progress, asks about anything unclear, and writes an import file that names each show by its title. Import it as usual: the app looks the names up and lists the ones it could not find.
 
 ---
 
