@@ -57,7 +57,9 @@ fun AppNavigation(vm: AppViewModel = viewModel()) {
                             onOpenShow = { key -> nav.navigate("$SHOW/$key") },
                         )
                     }
-                    composable(SEARCH) { SearchScreen(vm, onBack = { nav.popBackStack() }) }
+                    composable(SEARCH) {
+                        SearchScreen(vm, onBack = { nav.popBackStack() }, onOpenShow = { key -> nav.navigate("$SHOW/$key") })
+                    }
                     composable(SETTINGS) { SettingsScreen(vm, onBack = { nav.popBackStack() }) }
                     composable("$SHOW/{key}", arguments = listOf(navArgument("key") { type = NavType.StringType })) { entry ->
                         DetailScreen(vm, key = entry.arguments?.getString("key").orEmpty(), onBack = { nav.popBackStack() })

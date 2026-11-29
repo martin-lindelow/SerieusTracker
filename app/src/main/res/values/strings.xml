@@ -41,6 +41,10 @@
     <string name="search_no_results">No results.</string>
     <string name="action_follow">Follow</string>
     <string name="action_following">Following</string>
+    <string name="action_open_details">Open details</string>
+    <string name="search_adding">Adding %1$s</string>
+    <string name="search_download_failed">Could not download %1$s.</string>
+    <string name="action_retry">Try again</string>
 
     <!-- Show details -->
     <string name="detail_no_data">No episode data yet. Pull to refresh or use the refresh button.</string>

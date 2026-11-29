@@ -75,6 +75,13 @@ data class SearchResult(
     val key: String get() = source.prefix + id
 }
 
+/**
+ * Adds [result] as a new followed show. A show that is already followed is left as it is, so its progress and
+ * downloaded data are never replaced.
+ */
+fun Map<String, Show>.plusFollowed(result: SearchResult): Map<String, Show> =
+    if (result.key in this) this else this + (result.key to Show(result.key, result.source, result.id, result.name, result.poster))
+
 /** What a metadata provider returns for one show. Empty [name]/[poster] mean "unknown, keep what we have". */
 data class RemoteShow(val name: String, val poster: String, val info: ShowInfo)
 
