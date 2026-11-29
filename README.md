@@ -124,7 +124,7 @@ Every show has a list of episodes with an air date. An episode counts as **aired
 | Older episodes      | Get a placeholder date, so they count as aired but show "Date unknown" | Real dates                              |
 | Specials (season 0) | Not applicable                                                         | Ignored                                 |
 
-Show data is cached on the device, so the list works offline. Data is refreshed when it is older than six hours, when you pull down to refresh, or when you press **Refresh all shows** in Settings. Up to three shows are refreshed in parallel.
+Show data is cached on the device, so the list works offline. Data is refreshed when it is older than six hours, when you pull down to refresh, or when you press **Refresh all shows** in Settings. Finished and cancelled anime (AniList status *Finished* or *Cancelled*) no longer change, so only **Refresh all shows** fetches them again; that can take a few minutes with many anime because of AniList's rate limit. Up to three shows are refreshed in parallel.
 
 ### Seen markers
 
@@ -166,7 +166,7 @@ Tap a show to open its page. From there you can:
 
 ### Refreshing
 
-Pull down on any list to refresh all shows. If the refresh fails, a message at the bottom of the screen says why, with **Try again**; the automatic refresh when the app starts does not show errors. Dropped shows are skipped, except that a dropped show that has no data at all (for example after an import) is fetched once so that it gets a title and a poster.
+Pull down on any list to refresh all shows, except finished and cancelled anime; **Refresh all shows** in Settings fetches those too. If the refresh fails, a message at the bottom of the screen says why, with **Try again**; the automatic refresh when the app starts does not show errors. Dropped shows are skipped, except that a dropped show that has no data at all (for example after an import) is fetched once so that it gets a title and a poster.
 
 ---
 

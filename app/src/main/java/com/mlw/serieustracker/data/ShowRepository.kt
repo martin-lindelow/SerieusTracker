@@ -38,6 +38,35 @@ class Resolution(val shows: List<ListedShow>, val lookups: List<NameLookup>, val
 
 data class HistoryResult(val server: String, val added: Int, val marked: Int, val unmatched: List<String>)
 
+/** Which shows a refresh fetches. Dropped shows are only fetched while they have no data at all. */
+enum class RefreshScope {
+    /** At start, after an import or a sign-in: shows without data or older than six hours, except finished ones. */
+    STALE,
+
+    /** Pull to refresh: every show, except finished ones. */
+    ACTIVE,
+
+    /** Refresh all shows in Settings: every show, finished ones too. */
+    ALL,
+}
+
+/**
+ * The shows a refresh with [scope] fetches. A show without data is always fetched, so it gets a title and a poster.
+ * Otherwise dropped shows are skipped, and so are finished shows (AniList status FINISHED or CANCELLED) unless
+ * [scope] is [RefreshScope.ALL]: their episodes no longer change, and skipping them keeps AniList's rate limit for
+ * the rest.
+ */
+fun showsToRefresh(shows: Collection<Show>, scope: RefreshScope, now: Long, staleMs: Long): List<Show> = shows.filter {
+    val info = it.info
+    when {
+        info == null -> true
+        it.dropped -> false
+        info.ended && scope != RefreshScope.ALL -> false
+        scope == RefreshScope.STALE -> now - it.updatedAt > staleMs
+        else -> true
+    }
+}
+
 /** Combines the local [Library] with the remote metadata providers. */
 class ShowRepository(val library: Library, private val plex: PlexApi) {
 
@@ -98,16 +127,9 @@ class ShowRepository(val library: Library, private val plex: PlexApi) {
         }
     }
 
-    /**
-     * Refreshes stale shows (or all when [force]), skipping dropped ones. A dropped show is still fetched once if it
-     * has no data at all (for example after an import), so it gets a title and poster. Returns the most relevant
-     * error, if any.
-     */
-    suspend fun refreshAll(force: Boolean): Throwable? = coroutineScope {
-        val now = System.currentTimeMillis()
-        val due = library.shows.value.values.filter {
-            if (it.info == null) true else !it.dropped && (force || now - it.updatedAt > STALE_MS)
-        }
+    /** Refreshes the shows that [scope] selects, see [showsToRefresh]. Returns the most relevant error, if any. */
+    suspend fun refreshAll(scope: RefreshScope): Throwable? = coroutineScope {
+        val due = showsToRefresh(library.shows.value.values, scope, System.currentTimeMillis(), STALE_MS)
         val gate = Semaphore(PARALLEL_REFRESHES)
         val errors = due.map { show ->
             async { gate.withPermit { runCatching { refresh(show.key) }.exceptionOrNull() } }
