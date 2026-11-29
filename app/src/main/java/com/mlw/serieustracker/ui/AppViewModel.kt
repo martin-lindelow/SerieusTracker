@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.mlw.serieustracker.R
 import com.mlw.serieustracker.data.HistoryProgress
 import com.mlw.serieustracker.data.HistoryResult
+import com.mlw.serieustracker.data.ImportReport
 import com.mlw.serieustracker.data.ImportResult
 import com.mlw.serieustracker.data.Library
 import com.mlw.serieustracker.data.Prefs
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.time.Instant
 import kotlin.time.Duration.Companion.milliseconds
 
 /** A short message shown in a snackbar. With [retry], the snackbar gets a Try again action that runs it. */
@@ -84,6 +86,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var importBusy by mutableStateOf(false); private set
     var importStatus by mutableStateOf<UiText?>(null); private set
     var importResult by mutableStateOf<UiText?>(null); private set
+    /** The JSON report of the last import, to share for troubleshooting. See [ImportReport]. */
+    var importReport by mutableStateOf<String?>(null); private set
 
     private var loginJob: Job? = null
 
@@ -328,10 +332,28 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Saves the report of the last import to a file the user picked. */
+    fun saveImportReportTo(uri: Uri) {
+        val report = importReport ?: return
+        viewModelScope.launch {
+            message = try {
+                withContext(Dispatchers.IO) {
+                    getApplication<Application>().contentResolver.openOutputStream(uri)!!.use { it.write(report.toByteArray()) }
+                }
+                AppMessage(UiText.Res(R.string.notice_import_report_saved))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppMessage(UiText.Res(R.string.notice_import_report_save_failed)) { saveImportReportTo(uri) }
+            }
+        }
+    }
+
     fun importFrom(uri: Uri) {
         if (importBusy) return
         importBusy = true
         importResult = null
+        importReport = null
         viewModelScope.launch {
             try {
                 importResult = try {
@@ -343,6 +365,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         importStatus = UiText.Res(R.string.import_looking_up, done, total)
                     }
                     val result = library.importMerge(resolution.shows, parsed.skipped, resolution.unmatched)
+                    importReport = ImportReport.write(parsed, resolution.lookups, result, appVersion(), Instant.now())
                     refreshAll(force = false)
                     UiText.Join(listOf(result.toUiText()) + listOfNotNull(resolution.error?.toUiText()))
                 } catch (e: CancellationException) {
@@ -359,6 +382,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---- Helpers ---------------------------------------------------------------------------
+
+    private fun appVersion(): String {
+        val app = getApplication<Application>()
+        return app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
+    }
 
     /** Runs [block]; on failure reports the error (and flags an expired Plex login) and returns null. */
     private suspend fun <T> guarded(onError: (Throwable) -> Unit, block: suspend () -> T): T? = try {

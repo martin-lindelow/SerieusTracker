@@ -64,6 +64,7 @@ import com.mlw.serieustracker.data.todayIso
 import com.mlw.serieustracker.ui.AppViewModel
 import com.mlw.serieustracker.ui.UiText
 import com.mlw.serieustracker.ui.asString
+import com.mlw.serieustracker.ui.shareImportReport
 import com.mlw.serieustracker.ui.components.SecondaryText
 import java.text.Collator
 import java.util.Locale
@@ -76,6 +77,9 @@ fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> 
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(vm::importFrom)
+    }
+    val reportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        uri?.let(vm::saveImportReportTo)
     }
     // Open the Plex approval page as soon as the sign-in PIN exists.
     LaunchedEffect(vm.loginUrl) { vm.loginUrl?.let(uriHandler::openUri) }
@@ -181,7 +185,20 @@ fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> 
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 vm.importStatus?.let { SecondaryText(it.asString()) }
             }
-            vm.importResult?.let { StatusCard(it, failed = false) }
+            vm.importResult?.let { result ->
+                val report = vm.importReport
+                StatusCard(result, failed = false) {
+                    if (report != null) {
+                        val context = LocalContext.current
+                        TextButton(onClick = { reportLauncher.launch("serieustracker-import-report-${todayIso()}.json") }) {
+                            Text(stringResource(R.string.action_save_import_report))
+                        }
+                        TextButton(onClick = { shareImportReport(context, report) }) {
+                            Text(stringResource(R.string.action_share_import_report))
+                        }
+                    }
+                }
+            }
             SecondaryText(stringResource(R.string.data_format_help))
             FileExample()
         }
@@ -296,9 +313,10 @@ private val FILE_EXAMPLE = """
  * shown here instead of in a snackbar.
  */
 @Composable
-private fun StatusCard(text: UiText, failed: Boolean) {
+private fun StatusCard(text: UiText, failed: Boolean, actions: @Composable () -> Unit = {}) {
     val container = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = container)) {
         Text(text.asString(), Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+        Row(Modifier.padding(horizontal = 4.dp)) { actions() }
     }
 }

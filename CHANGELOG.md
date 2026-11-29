@@ -8,12 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Save report** and **Share report** on the result of an import save or share a JSON report: every entry that could not be read and why, every name that was not found with the closest search results, and every name that was found. Useful for fixing an import file, alone or with an AI assistant.
 - [docs/IMPORT_WITH_AI.md](docs/IMPORT_WITH_AI.md): a ready-made prompt for converting another app's export into an import file with an AI assistant.
 
 ### Changed
 
 - Anime entries in an import file that have only a `name` now match on every AniList title: English, romaji, native and synonyms, in that order. For example `Sousou no Frieren` now finds *Frieren: Beyond Journey's End*. Matching is still exact (ignoring case and punctuation), and the show keeps its usual title in the app. The AniList fallback of the Plex history import matches the same way.
-
 - Tapping a search result follows the show and opens its page, so you can mark episodes right away. A show you already follow is just opened. The **Follow** button still only follows the show.
 - Errors and short messages (for example "Signed in to Plex" or "Exported") are shown the same way everywhere: in a message at the bottom of the screen. Errors that can be retried get a **Try again** button. The result of an import is shown in a card next to the import button.
 
