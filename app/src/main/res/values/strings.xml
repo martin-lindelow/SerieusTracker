@@ -138,4 +138,7 @@
     <string name="import_looking_up">Looking up shows (%1$d/%2$d)…</string>
     <string name="action_share_import_report">Share report</string>
     <string name="import_report_title">SerieusTracker import report</string>
+    <string name="action_save_import_report">Save report</string>
+    <string name="notice_import_report_saved">Report saved.</string>
+    <string name="notice_import_report_save_failed">The report could not be saved.</string>
 </resources>

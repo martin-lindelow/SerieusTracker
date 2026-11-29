@@ -13,7 +13,7 @@ The import format itself is described in [FILE_FORMAT.md](FILE_FORMAT.md). This 
 3. Copy the prompt below, paste it, and attach your export file.
 4. Answer the questions the AI asks about your data. It should not guess.
 5. Copy the import file to your phone and use **Settings → Data → Import**.
-6. The app lists the names it could not find. Press **Share report** and give the report to the AI in the same conversation, with the prompt under [Fixing what was not found](#fixing-what-was-not-found). Or follow those shows from the search screen.
+6. The app lists the names it could not find. Press **Save report** or **Share report** and give the report to the AI in the same conversation, with the prompt under [Fixing what was not found](#fixing-what-was-not-found). Or follow those shows from the search screen.
 
 Import only adds, so it is safe to import a file, check the result, and import a corrected file afterwards.
 
@@ -42,7 +42,7 @@ I want to move my watch list from another app to SerieusTracker, an Android app 
 
 ## Fixing what was not found
 
-After the import, press **Share report** on the import result and give the report to the AI in the same conversation, together with this prompt:
+After the import, press **Save report** or **Share report** on the import result and give the report to the AI in the same conversation, together with this prompt:
 
 ```text
 Here is SerieusTracker's import report for the file you made. Its format is described in the "Import report" section of the same FILE_FORMAT.md. For every name under "notFound", look at the candidates: if one of them clearly is the show from my export, use its id, or one of its titles exactly as written. Ask me when you are not sure, and never pick a candidate only because it is the closest. For entries under "skipped", fix them according to the reason. Then give me a new import file with only the corrected entries. Import only adds, so I can import it on top of the first one.

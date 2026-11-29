@@ -185,7 +185,7 @@ A malformed `seen` or `lastWatched` does not make an entry fail: the unreadable 
 
 ## Import report
 
-The message after an import lists only the first few names that were not found. For the full picture, press **Share report** on the import result. It shares a JSON report of the import (as a file, and also as text when it is short) that you can save, copy or give to an AI assistant to fix the import file. The report stays on your device unless you share it.
+The message after an import lists only the first few names that were not found. For the full picture, use the buttons on the import result: **Save report** saves a JSON report of the import to a file you choose, and **Share report** shares it (as a file, and also as text when it is short), for example with an AI assistant that fixes the import file. The report stays on your device unless you share it.
 
 ```json
 {

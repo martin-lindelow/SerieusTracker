@@ -332,6 +332,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Saves the report of the last import to a file the user picked. */
+    fun saveImportReportTo(uri: Uri) {
+        val report = importReport ?: return
+        viewModelScope.launch {
+            message = try {
+                withContext(Dispatchers.IO) {
+                    getApplication<Application>().contentResolver.openOutputStream(uri)!!.use { it.write(report.toByteArray()) }
+                }
+                AppMessage(UiText.Res(R.string.notice_import_report_saved))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppMessage(UiText.Res(R.string.notice_import_report_save_failed)) { saveImportReportTo(uri) }
+            }
+        }
+    }
+
     fun importFrom(uri: Uri) {
         if (importBusy) return
         importBusy = true

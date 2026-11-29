@@ -78,6 +78,9 @@ fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(vm::importFrom)
     }
+    val reportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        uri?.let(vm::saveImportReportTo)
+    }
     // Open the Plex approval page as soon as the sign-in PIN exists.
     LaunchedEffect(vm.loginUrl) { vm.loginUrl?.let(uriHandler::openUri) }
     val scroll = rememberScrollState()
@@ -187,6 +190,9 @@ fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> 
                 StatusCard(result, failed = false) {
                     if (report != null) {
                         val context = LocalContext.current
+                        TextButton(onClick = { reportLauncher.launch("serieustracker-import-report-${todayIso()}.json") }) {
+                            Text(stringResource(R.string.action_save_import_report))
+                        }
                         TextButton(onClick = { shareImportReport(context, report) }) {
                             Text(stringResource(R.string.action_share_import_report))
                         }

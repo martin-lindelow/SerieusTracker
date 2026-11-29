@@ -137,4 +137,7 @@
     <string name="import_looking_up">Söker upp serier (%1$d/%2$d)…</string>
     <string name="action_share_import_report">Dela rapport</string>
     <string name="import_report_title">Importrapport från SerieusTracker</string>
+    <string name="action_save_import_report">Spara rapport</string>
+    <string name="notice_import_report_saved">Rapporten sparades.</string>
+    <string name="notice_import_report_save_failed">Rapporten kunde inte sparas.</string>
 </resources>
