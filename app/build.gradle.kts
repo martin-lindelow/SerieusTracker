@@ -10,7 +10,7 @@ plugins {
 
 // The version is set here only. versionCode is derived from it as
 // major * 10000 + minor * 100 + patch, so 0.2.0 -> 200 and 1.0.0 -> 10000.
-val appVersionName = "0.2.0"
+val appVersionName = "0.3.0"
 val appVersionCode = run {
     val parts = appVersionName.split(".").map { it.toIntOrNull() }
     require(parts.size == 3 && parts.all { it != null && it in 0..99 }) {
