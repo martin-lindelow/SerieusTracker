@@ -62,6 +62,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.mlw.serieustracker.R
+import com.mlw.serieustracker.data.RefreshScope
 import com.mlw.serieustracker.data.todayIso
 import com.mlw.serieustracker.ui.AppViewModel
 import com.mlw.serieustracker.ui.UiText
@@ -176,7 +177,14 @@ fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> 
             // ---- Data ----
             SectionTitle(R.string.section_data)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { vm.refreshAll(force = true, report = true) }) { Text(stringResource(R.string.action_refresh_all)) }
+                OutlinedButton(onClick = { vm.refreshAll(RefreshScope.ALL, report = true) }, enabled = !vm.refreshing) {
+                    Text(stringResource(R.string.action_refresh_all))
+                }
+            }
+            SecondaryText(stringResource(R.string.refresh_all_explanation))
+            if (vm.refreshing) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                RateLimitWait(vm)
             }
             SecondaryText(stringResource(R.string.data_explanation))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

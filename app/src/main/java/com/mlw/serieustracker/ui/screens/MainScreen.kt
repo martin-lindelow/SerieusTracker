@@ -57,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mlw.serieustracker.R
+import com.mlw.serieustracker.data.RefreshScope
 import com.mlw.serieustracker.data.Show
 import com.mlw.serieustracker.data.todayIso
 import com.mlw.serieustracker.ui.AppViewModel
@@ -100,7 +101,7 @@ fun MainScreen(vm: AppViewModel, snackbar: SnackbarHostState, onSearch: () -> Un
             if (vm.authExpired) ExpiredBanner(onSettings)
             PullToRefreshBox(
                 isRefreshing = vm.refreshing,
-                onRefresh = { vm.refreshAll(force = true, report = true) },
+                onRefresh = { vm.refreshAll(RefreshScope.ACTIVE, report = true) },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when (Tab.entries[tabIndex]) {

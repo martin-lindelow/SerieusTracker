@@ -86,9 +86,12 @@ object AniListApi {
         return RemoteShow(
             name = title(media.getJSONObject("title")),
             poster = media.optJSONObject("coverImage")?.str("medium").orEmpty(),
-            info = ShowInfo(ended = status == "FINISHED", episodes = episodes),
+            info = ShowInfo(ended = isEnded(status), episodes = episodes),
         )
     }
+
+    /** Whether an AniList media status means no more episodes will come: finished or cancelled. */
+    fun isEnded(status: String): Boolean = status == "FINISHED" || status == "CANCELLED"
 
     private fun title(title: JSONObject): String = title.str("english").ifEmpty { title.str("romaji") }
 

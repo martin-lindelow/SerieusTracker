@@ -82,6 +82,7 @@
     <string name="language_system">Systemets språk</string>
     <string name="section_data">Data</string>
     <string name="action_refresh_all">Uppdatera alla serier</string>
+    <string name="refresh_all_explanation">Hämtar alla serier igen, även avslutade och nedlagda anime, som hoppas över när du drar nedåt för att uppdatera. Med många anime kan det ta några minuter, eftersom AniList begränsar hur många anrop appen får göra per minut.</string>
     <string name="action_export">Exportera</string>
     <string name="action_import">Importera</string>
 

@@ -83,6 +83,7 @@
     <string name="language_system">System default</string>
     <string name="section_data">Data</string>
     <string name="action_refresh_all">Refresh all shows</string>
+    <string name="refresh_all_explanation">Downloads all shows again, also finished and cancelled anime, which pulling down to refresh skips. With many anime this can take a few minutes, because AniList limits how many requests the app may make per minute.</string>
     <string name="action_export">Export</string>
     <string name="action_import">Import</string>
 

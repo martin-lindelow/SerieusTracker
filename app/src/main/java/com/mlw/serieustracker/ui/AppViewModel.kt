@@ -14,6 +14,7 @@ import com.mlw.serieustracker.data.ImportReport
 import com.mlw.serieustracker.data.ImportResult
 import com.mlw.serieustracker.data.Library
 import com.mlw.serieustracker.data.Prefs
+import com.mlw.serieustracker.data.RefreshScope
 import com.mlw.serieustracker.data.SearchResult
 import com.mlw.serieustracker.data.Show
 import com.mlw.serieustracker.data.ShowListFile
@@ -96,22 +97,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var loginJob: Job? = null
 
     init {
-        refreshAll(force = false)
+        refreshAll(RefreshScope.STALE)
     }
 
     // ---- Refreshing ------------------------------------------------------------------------
 
     /**
-     * Refreshes the shows that are due, or all when [force]. When [report] (the user asked for the refresh), an error
+     * Refreshes the shows that [scope] selects. When [report] (the user asked for the refresh), an error
      * is shown in a snackbar; the automatic refresh at start stays quiet, for example when the device is offline.
      */
-    fun refreshAll(force: Boolean, report: Boolean = false) {
+    fun refreshAll(scope: RefreshScope, report: Boolean = false) {
         if (refreshing) return
         viewModelScope.launch {
             refreshing = true
-            val error = repository.refreshAll(force)
+            val error = repository.refreshAll(scope)
             if (error is AuthExpiredException) authExpired = true
-            if (error != null && report) message = AppMessage(error.toUiText()) { refreshAll(force, report) }
+            if (error != null && report) message = AppMessage(error.toUiText()) { refreshAll(scope, report) }
             refreshing = false
         }
     }
@@ -250,7 +251,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         authExpired = false
                         loginUrl = null
                         message = AppMessage(UiText.Res(R.string.notice_logged_in))
-                        refreshAll(force = true)
+                        refreshAll(RefreshScope.ACTIVE)
                         return@launch
                     }
                 }
@@ -370,7 +371,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     }
                     val result = library.importMerge(resolution.shows, parsed.skipped, resolution.unmatched)
                     importReport = ImportReport.write(parsed, resolution.lookups, result, appVersion(), Instant.now())
-                    refreshAll(force = false)
+                    refreshAll(RefreshScope.STALE)
                     UiText.Join(listOf(result.toUiText()) + listOfNotNull(resolution.error?.toUiText()))
                 } catch (e: CancellationException) {
                     throw e
