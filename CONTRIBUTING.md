@@ -107,7 +107,7 @@ The app has English (default) and Swedish. To add a language:
 
 1. Copy `app/src/main/res/values/strings.xml` to `app/src/main/res/values-xx/strings.xml`, where `xx` is the language code (`values-de`, `values-fr`, and so on).
 2. Translate every string. Keep placeholders such as `%1$d` and `%2$s` and their numbering, and write apostrophes as `\'`.
-3. Do not translate the field names of the export file (`source`, `id`, `seen`, ...) or the example in the settings screen. They are part of a file format, not of the interface.
+3. Do not translate the field names of the export file (`source`, `id`, `seen`, ...). They are part of a file format, not of the interface.
 4. Build and select the language in Settings. It shows up in the drop-down by itself.
 
 Improvements to an existing translation are just as welcome. If you add or change an English string, update the other languages too, or say in the pull request which ones still need work.
@@ -117,7 +117,7 @@ Improvements to an existing translation are just as welcome. If you add or chang
 The export file is documented in [docs/FILE_FORMAT.md](docs/FILE_FORMAT.md) and implemented in `ShowListFile.kt`. People write these files by hand and with scripts, so changes need extra care:
 
 - Keep the format backward compatible whenever possible. Unknown fields are ignored on import so that fields can be added.
-- Update `docs/FILE_FORMAT.md` and the help text in the app in the same pull request.
+- Update `docs/FILE_FORMAT.md` in the same pull request. The app links to it, for each version at its release tag, so the short help text in Settings rarely needs to change.
 - Test a round trip: export, import into an empty list, export again, and compare.
 - Remember that import must stay **additive**.
 
