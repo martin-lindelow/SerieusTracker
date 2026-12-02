@@ -208,7 +208,7 @@ Export your list from the old app and give it to an AI assistant together with t
 
 ## Plex integration
 
-Plex is used for three things. All of them are optional and none of them is needed for anime.
+Plex is used for two things. Both are optional and neither is needed for anime.
 
 ### 1. Sign-in (metadata for other series)
 
@@ -229,9 +229,9 @@ This only **adds**. Existing progress is kept, nothing is unmarked or deleted. S
 
 The server is contacted directly from the phone, so the phone must be able to reach it (usually the same network or a VPN). Secure `https://` addresses are required (see [privacy](#data-storage-and-privacy)).
 
-### 3. Diagnostics
+### Diagnostics (debug builds only)
 
-Settings → **Test Plex** → **Run test** performs a small search and shows the start of the raw response, which helps when something does not work.
+Debug builds have Settings → **Test Plex** → **Run test**, which performs a small search and shows the start of the raw response. It is left out of release builds, because Plex answers a search even without a valid sign-in, so the test could not tell whether the sign-in works.
 
 ---
 
@@ -373,7 +373,7 @@ The app deliberately uses two different formats:
 Sign in again under Settings → Plex account. Anime does not need Plex.
 
 **"Could not reach https://…" when importing history**
-Check the address (including the port, normally `:32400`), that the phone is on the same network as the server or connected through a VPN, and that the server is running. Use **Test Plex** only for the Plex cloud; the server address is tested when you start the history import.
+Check the address (including the port, normally `:32400`), that the phone is on the same network as the server or connected through a VPN, and that the server is running. The server address is tested when you start the history import.
 
 **A show has no episodes**
 Pull down to refresh, or open the show and press refresh. Plex shows need a valid sign-in.
