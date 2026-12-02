@@ -196,6 +196,8 @@ The same format works for lists you write yourself, and entries may identify a s
 {"name": "Cowboy Bebop", "source": "anilist", "seen": "1-26"}
 ```
 
+> **Large lists with names only take time.** Each anime given by name is one search on AniList, and AniList allows only about 30 requests a minute at the moment. A list of 100 anime with names only can therefore take three to five minutes to import. The app shows when it is waiting for AniList, so keep it open until the import is done. Entries with an `id` are not looked up and import right away.
+
 After an import the app shows how many shows were added and how many episodes were marked, how many entries could not be read, and which names could not be found. **Save report** and **Share report** save or share a JSON report with every entry that could not be read, every name that was not found (with the closest search results) and every name that was found, for example to give to an AI assistant that fixes the file. See [Import report](docs/FILE_FORMAT.md#import-report).
 
 The complete specification, with all fields, accepted shapes and edge cases, is in **[docs/FILE_FORMAT.md](docs/FILE_FORMAT.md)**.
