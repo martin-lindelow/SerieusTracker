@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A search field in My List that filters the list by title as you type. Case and punctuation are ignored, and every word must be in the title. Matching dropped shows are shown too.
+
+### Changed
+
+- The long explanation of the file format and the example file in Settings → Data are replaced by a short text and a link to the file format on GitHub, for the version you have installed.
+
+### Removed
+
+- **Test Plex** in Settings. It only made a search, which Plex answers even without a valid sign-in, so it could not show whether the sign-in works. It is still in debug builds.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added
