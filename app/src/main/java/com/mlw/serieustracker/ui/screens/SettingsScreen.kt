@@ -61,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.mlw.serieustracker.BuildConfig
 import com.mlw.serieustracker.R
 import com.mlw.serieustracker.data.RefreshScope
 import com.mlw.serieustracker.data.todayIso
@@ -161,13 +162,17 @@ fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> 
             vm.history?.let { StatusCard(it, failed = vm.historyFailed) }
             HorizontalDivider()
 
-            // ---- Connection test ----
-            SectionTitle(R.string.section_test)
-            OutlinedButton(onClick = vm::testPlex) { Text(stringResource(R.string.action_test)) }
-            vm.diagnostic?.let {
-                Text(it.asString(), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+            // ---- Connection test, for development only ----
+            // A search also works without a valid token, so in a release build the test would wrongly suggest that
+            // the sign-in works. R8 removes this section from release builds.
+            if (BuildConfig.DEBUG) {
+                SectionTitle(R.string.section_test)
+                OutlinedButton(onClick = vm::testPlex) { Text(stringResource(R.string.action_test)) }
+                vm.diagnostic?.let {
+                    Text(it.asString(), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                }
+                HorizontalDivider()
             }
-            HorizontalDivider()
 
             // ---- Language ----
             SectionTitle(R.string.section_language)
