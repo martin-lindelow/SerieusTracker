@@ -17,6 +17,9 @@
     <string name="empty_upcoming">No upcoming episodes yet. Follow shows with the search button.</string>
     <string name="empty_watch_next">You are all caught up.</string>
     <string name="empty_my_list">You are not following any shows yet.</string>
+    <string name="my_list_search_hint">Search in My List</string>
+    <string name="action_clear_search">Clear search</string>
+    <string name="my_list_no_match">No shows in My List match “%1$s”.</string>
     <string name="today">Today</string>
     <string name="tomorrow">Tomorrow</string>
     <plurals name="in_days">

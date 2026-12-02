@@ -16,6 +16,9 @@
     <string name="empty_upcoming">Inga kommande avsnitt än. Följ serier med sökknappen.</string>
     <string name="empty_watch_next">Du är ikapp.</string>
     <string name="empty_my_list">Du följer inga serier än.</string>
+    <string name="my_list_search_hint">Sök i Min lista</string>
+    <string name="action_clear_search">Rensa sökningen</string>
+    <string name="my_list_no_match">Inga serier i Min lista matchar ”%1$s”.</string>
     <string name="today">Idag</string>
     <string name="tomorrow">Imorgon</string>
     <plurals name="in_days">

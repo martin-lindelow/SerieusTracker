@@ -134,7 +134,7 @@ Show data is cached on the device, so the list works offline. Data is refreshed 
 
 - **Upcoming**: shows whose next episode has a future air date, sorted by date, with "Today", "Tomorrow" or "in N days".
 - **Watch Next**: shows that have at least one aired episode you have not seen. Sorted by most recently watched, so the show you are in the middle of is on top. The check button marks the next unseen episode.
-- **My List**: everything you follow, with a progress bar (`seen/aired`). Dropped shows are collected in a collapsible, dimmed section.
+- **My List**: everything you follow, with a progress bar (`seen/aired`). Dropped shows are collected in a collapsible, dimmed section. The search field at the top filters the list by title as you type, ignoring case and punctuation; every word you type must be in the title, so "attack titan" finds *Attack on Titan*.
 
 ---
 
