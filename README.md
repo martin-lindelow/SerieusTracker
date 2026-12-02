@@ -172,7 +172,7 @@ Pull down on any list to refresh all shows, except finished and cancelled anime;
 
 ## Export and import
 
-Settings → **Data** has **Export** and **Import** buttons, with a short explanation in the app.
+Settings → **Data** has **Export** and **Import** buttons, with a short explanation and a link to the file format.
 
 - **Export** writes your list to a file you choose: the shows you follow, the episodes you have seen, which shows are dropped and when you last watched each one. Posters and episode lists are not saved; they are downloaded again after an import.
 - **Import** reads such a file and **adds** it to your list. Shows and seen episodes in the file are added. Nothing you already have is removed or unmarked, and a show you already follow keeps its status (dropped or not) and its downloaded data.
@@ -247,7 +247,7 @@ The language picker in Settings is a drop-down list. It uses Android's per-app l
 
 The list of languages is read from the locale config that the Android Gradle Plugin generates from the `values-xx` folders (`androidResources { generateLocaleConfig = true }`, AGP 8.1 or newer). `res/resources.properties` declares English as the default language. Reading the list and changing the app language use APIs from Android 13 and 14, see [known limitations](#known-limitations).
 
-The example file in the settings screen and the field names of the file format are intentionally not translated.
+The field names of the file format are intentionally not translated.
 
 ---
 
@@ -379,7 +379,7 @@ Check the address (including the port, normally `:32400`), that the phone is on 
 Pull down to refresh, or open the show and press refresh. Plex shows need a valid sign-in.
 
 **Import says "could not be read as a list of shows"**
-The file is not valid JSON, or it has no `shows` list. Check commas and quotation marks, or start from the example in the app.
+The file is not valid JSON, or it has no `shows` list. Check commas and quotation marks, or start from an example in [docs/FILE_FORMAT.md](docs/FILE_FORMAT.md).
 
 **Import says "N entries could not be read"**
 Those entries have an unknown `source` (use `anilist` or `plex`), neither an `id` nor a `name`, or an AniList `id` that is not a plain number.

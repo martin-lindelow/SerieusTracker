@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -66,6 +65,7 @@ import com.mlw.serieustracker.data.RefreshScope
 import com.mlw.serieustracker.data.todayIso
 import com.mlw.serieustracker.ui.AppViewModel
 import com.mlw.serieustracker.ui.UiText
+import com.mlw.serieustracker.ui.fileFormatUrl
 import com.mlw.serieustracker.ui.asString
 import com.mlw.serieustracker.ui.shareImportReport
 import com.mlw.serieustracker.ui.components.SecondaryText
@@ -215,7 +215,9 @@ fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> 
                 }
             }
             SecondaryText(stringResource(R.string.data_format_help))
-            FileExample()
+            TextButton(onClick = { uriHandler.openUri(fileFormatUrl()) }) {
+                Text(stringResource(R.string.link_file_format))
+            }
         }
     }
 }
@@ -305,39 +307,6 @@ private fun supportedLanguages(context: Context): List<Language> {
         }
         .sortedWith(compareBy(Collator.getInstance()) { language: Language -> language.label })
 }
-
-/** A small import file the user can copy and edit; the text is deliberately not translated. */
-@Composable
-private fun FileExample() {
-    Card(Modifier.fillMaxWidth()) {
-        SelectionContainer {
-            Text(
-                FILE_EXAMPLE,
-                Modifier.padding(12.dp),
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = FontFamily.Monospace,
-            )
-        }
-    }
-}
-
-private val FILE_EXAMPLE = """
-    {
-      "shows": [
-        {
-          "name": "Frieren",
-          "source": "anilist",
-          "id": 154587,
-          "seen": {"1": "1-12, 14"}
-        },
-        {
-          "name": "Cowboy Bebop",
-          "source": "anilist",
-          "seen": "1-26"
-        }
-      ]
-    }
-""".trimIndent()
 
 /**
  * The progress or result of an import, next to the button that started it. Results can list many names, so they are
